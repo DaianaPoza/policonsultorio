@@ -36,6 +36,7 @@ router.get('/', async (req, res) => {
       matricula: true,
       usuario: { select: { nombre: true } },
       especialidades: { select: { especialidad: { select: { id: true, nombre: true } } } },
+      disponibilidades: { select: { diaSemana: true } },
     },
     orderBy: { usuario: { nombre: 'asc' } },
   });
@@ -47,6 +48,8 @@ router.get('/', async (req, res) => {
       nombre: p.usuario.nombre,
       matricula: p.matricula,
       especialidades: p.especialidades.map((e) => e.especialidad),
+      diasAtencion: [...new Set(p.disponibilidades.map((d) => d.diaSemana))].sort(),
+   
     }))
   );
 });

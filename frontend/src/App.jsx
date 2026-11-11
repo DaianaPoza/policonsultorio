@@ -7,6 +7,9 @@ import MiPanel from './paginas/miPanel/miPanel.jsx';
 import MisDatos from './paginas/misDatos/misDatos.jsx';
 import Pacientes from './paginas/pacientes/pacientes.jsx';
 import NuevoPaciente from './paginas/nuevoPaciente/nuevoPaciente.jsx';
+import SacarTurno from './paginas/sacarTurno/sacarTurno.jsx';
+
+
 
 function App() {
   return (
@@ -36,6 +39,11 @@ function App() {
               </RutaProtegida>
             }
           />
+          <Route
+            path="/turnos/nuevo"
+            element={<RutaProtegida roles={['paciente']}><SacarTurno /></RutaProtegida>}
+          />
+
           <Route path="*" element={<p>Página no encontrada.</p>} />
         </Routes>
       </main>

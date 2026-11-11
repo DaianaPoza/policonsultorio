@@ -1,0 +1,14 @@
+.grilla-horarios {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  gap: 0.5rem;
+}
+.grilla-horarios__boton {
+  background: #fff;
+  color: #1f4e79;
+  border: 1px solid #1f4e79;
+}
+.grilla-horarios__boton--elegido {
+  background: #1f4e79;
+  color: #fff;
+}
