@@ -1,0 +1,8 @@
+.mi-panel__roles { display: flex; gap: 0.5rem; list-style: none; padding: 0; }
+.mi-panel__roles li {
+  background: #e8f0f8;
+  border: 1px solid #1f4e79;
+  border-radius: 999px;
+  padding: 0.2rem 0.75rem;
+}
+.mi-panel__nota { color: #555; font-size: 0.9rem; }

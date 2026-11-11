@@ -3,18 +3,24 @@ export async function pedirApi(ruta, opciones = {}) {
   let respuesta;
   try {
     respuesta = await fetch(`/api${ruta}`, {
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'include', // enviará la cookie de sesión (Etapa 2)
       ...opciones,
+      headers: { 'Content-Type': 'application/json', ...opciones.headers },
+      credentials: 'include', // envía la cookie de sesión
     });
   } catch {
-    throw new Error('No se pudo conectar con el servidor');
+    const error = new Error('No se pudo conectar con el servidor');
+    error.estado = 0;
+    throw error;
   }
 
   const datos = await respuesta.json().catch(() => null);
 
   if (!respuesta.ok) {
-    throw new Error(datos?.error || `Error ${respuesta.status}: el servidor no respondió correctamente`);
+    const error = new Error(
+      datos?.error || datos?.message || `Error ${respuesta.status}: el servidor no respondió correctamente`
+    );
+    error.estado = respuesta.status; // 401, 403, 500...
+    throw error;
   }
   return datos;
 }

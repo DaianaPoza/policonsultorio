@@ -1,14 +1,30 @@
-import EstadoApi from './componentes/estadoApi/estadoApi.jsx';
+import { Routes, Route } from 'react-router';
+import Encabezado from './componentes/encabezado/encabezado.jsx';
+import RutaProtegida from './componentes/rutaProtegida/rutaProtegida.jsx';
+import Inicio from './paginas/inicio/inicio.jsx';
+import Ingresar from './paginas/ingresar/ingresar.jsx';
+import MiPanel from './paginas/miPanel/miPanel.jsx';
 
 function App() {
   return (
-    <main className="contenedor">
-      <h1>Policonsultorio (prueba)</h1>
-      <p className="aviso">
-        Aplicación educativa con datos ficticios. No apta para uso clínico.
-      </p>
-      <EstadoApi />
-    </main>
+    <>
+      <Encabezado />
+      <main className="contenedor">
+        <Routes>
+          <Route path="/" element={<Inicio />} />
+          <Route path="/ingresar" element={<Ingresar />} />
+          <Route
+            path="/mi-panel"
+            element={
+              <RutaProtegida>
+                <MiPanel />
+              </RutaProtegida>
+            }
+          />
+          <Route path="*" element={<p>Página no encontrada.</p>} />
+        </Routes>
+      </main>
+    </>
   );
 }
 

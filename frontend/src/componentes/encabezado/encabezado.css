@@ -1,0 +1,13 @@
+.encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  background: #1f4e79;
+}
+.encabezado a,
+.encabezado__usuario { color: #fff; }
+.encabezado__marca { font-weight: bold; text-decoration: none; }
+.encabezado__nav { display: flex; align-items: center; gap: 1rem; }
