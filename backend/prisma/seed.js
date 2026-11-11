@@ -1,7 +1,9 @@
 // Carga datos FICTICIOS para desarrollo. Se puede ejecutar varias veces sin duplicar.
-import { PrismaClient } from '@prisma/client';
+import prisma from '../src/db.js';
+import { auth } from '../src/auth.js';
 
-const prisma = new PrismaClient();
+// Contraseña de prueba para todas las cuentas ficticias. Jamás usar algo así en producción.
+const CLAVE_DE_PRUEBA = 'Prueba1234!';
 
 const roles = [
   { nombre: 'paciente', descripcion: 'Reserva turnos, consulta sus datos y realiza cursos' },
@@ -20,7 +22,10 @@ const usuarios = [
 ];
 
 async function main() {
-  // 1. Roles: upsert = "crealo si no existe; si existe, actualizalo"
+  // Herramientas internas de Better Auth (incluye la función de hash que usa al iniciar sesión)
+  const contextoAuth = await auth.$context;
+
+  // 1. Roles
   for (const rol of roles) {
     await prisma.rol.upsert({
       where: { nombre: rol.nombre },
@@ -29,7 +34,7 @@ async function main() {
     });
   }
 
-  // 2. Usuarios y sus roles
+  // 2. Usuarios, roles y contraseñas
   for (const datos of usuarios) {
     const usuario = await prisma.usuario.upsert({
       where: { email: datos.email },
@@ -45,9 +50,29 @@ async function main() {
         create: { usuarioId: usuario.id, rolId: rol.id },
       });
     }
+
+    // Cuenta de tipo "credential" (email + contraseña) con la contraseña HASHEADA
+    const hash = await contextoAuth.password.hash(CLAVE_DE_PRUEBA);
+    const cuenta = await prisma.cuenta.findFirst({
+      where: { userId: usuario.id, providerId: 'credential' },
+    });
+
+    if (cuenta) {
+      await prisma.cuenta.update({ where: { id: cuenta.id }, data: { password: hash } });
+    } else {
+      await prisma.cuenta.create({
+        data: {
+          userId: usuario.id,
+          accountId: usuario.id,
+          providerId: 'credential',
+          password: hash,
+        },
+      });
+    }
   }
 
   console.log(`Datos ficticios cargados: ${roles.length} roles y ${usuarios.length} usuarios.`);
+  console.log(`Contraseña de prueba para todos: ${CLAVE_DE_PRUEBA}`);
 }
 
 main()

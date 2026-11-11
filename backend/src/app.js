@@ -1,13 +1,21 @@
 import express from 'express';
+import { toNodeHandler } from 'better-auth/node';
+import { auth } from './auth.js';
 import rutasSalud from './rutas/salud.js';
+import rutasYo from './rutas/yo.js';
 
 const app = express();
 
-// Permite leer cuerpos JSON en los pedidos (los usaremos en formularios)
+// Better Auth atiende todo lo que empiece con /api/auth/
+// (sign-in, sign-up, sign-out...). Va ANTES de express.json()
+// porque Better Auth lee el cuerpo del pedido por su cuenta.
+app.all('/api/auth/{*resto}', toNodeHandler(auth));
+
 app.use(express.json());
 
 // Rutas de la API
 app.use('/api/salud', rutasSalud);
+app.use('/api/yo', rutasYo);
 
 // Si ninguna ruta coincidió: 404
 app.use((req, res) => {

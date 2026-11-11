@@ -20,6 +20,9 @@ model Usuario {
   actualizadoEn   DateTime     @updatedAt @map("actualizado_en")
   roles           UsuarioRol[]
 
+  sesiones        Sesion[]
+  cuentas         Cuenta[]
+
   @@map("usuarios")
 }
 
@@ -44,4 +47,54 @@ model UsuarioRol {
 
   @@id([usuarioId, rolId])
   @@map("usuario_roles")
+}
+
+
+// ----- Tablas que usa Better Auth (nombres de columnas definidos por la biblioteca) -----
+
+// Cada inicio de sesión activo
+model Sesion {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  userId    String
+  user      Usuario  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sesiones")
+}
+
+// Formas de ingresar de cada usuario. "credential" = email y contraseña (aquí va el HASH)
+model Cuenta {
+  id                    String    @id @default(uuid())
+  accountId             String
+  providerId            String
+  userId                String
+  user                  Usuario   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@map("cuentas")
+}
+
+// Códigos temporales (por ejemplo, para recuperar la contraseña)
+model Verificacion {
+  id         String   @id @default(uuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@map("verificaciones")
 }
