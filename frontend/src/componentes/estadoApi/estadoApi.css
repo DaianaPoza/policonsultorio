@@ -1,0 +1,7 @@
+.estado-api {
+  padding: 1rem;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+}
+.estado-api--ok { background: #e8f6ec; border-color: #2e8b57; }
+.estado-api--error { background: #fdeaea; border-color: #c0392b; }
