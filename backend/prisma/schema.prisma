@@ -28,6 +28,9 @@ model Usuario {
 
   profesional      Profesional?
 
+  turnosCreados    Turno[]      @relation("TurnosCreados")
+  turnosCancelados Turno[]      @relation("TurnosCancelados")
+
   @@map("usuarios")
 }
 
@@ -121,6 +124,8 @@ model Paciente {
   usuario   Usuario @relation("PacienteUsuario", fields: [usuarioId], references: [id], onDelete: Cascade)
   creadoPor Usuario @relation("PacientesCreados", fields: [creadoPorId], references: [id])
 
+  turnos    Turno[]
+
   @@map("pacientes")
 }
 
@@ -131,6 +136,7 @@ model Especialidad {
   id            Int                       @id @default(autoincrement())
   nombre        String                    @unique
   profesionales ProfesionalEspecialidad[]
+    turnos        Turno[]
 
   @@map("especialidades")
 }
@@ -143,6 +149,7 @@ model Profesional {
   usuario          Usuario                   @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
   especialidades   ProfesionalEspecialidad[]
   disponibilidades Disponibilidad[]
+    turnos           Turno[]
 
   @@map("profesionales")
 }
@@ -170,4 +177,45 @@ model Disponibilidad {
   profesional   Profesional @relation(fields: [profesionalId], references: [id], onDelete: Cascade)
 
   @@map("disponibilidades")
+}
+
+
+
+
+
+// Estados posibles de un turno
+enum EstadoTurno {
+  reservado
+  cancelado
+  atendido
+  ausente
+
+  @@map("estado_turno")
+}
+
+model Turno {
+  id             String      @id @default(uuid())
+  pacienteId     String      @map("paciente_id")
+  profesionalId  String      @map("profesional_id")
+  especialidadId Int         @map("especialidad_id")
+  inicio         DateTime
+  fin            DateTime
+  estado         EstadoTurno @default(reservado)
+  // true mientras el turno ocupa el horario; NULL cuando se cancela (ver la regla única abajo)
+  ocupaHorario   Boolean?    @default(true) @map("ocupa_horario")
+  creadoPorId    String      @map("creado_por_id")
+  creadoEn       DateTime    @default(now()) @map("creado_en")
+  canceladoPorId String?     @map("cancelado_por_id")
+  canceladoEn    DateTime?   @map("cancelado_en")
+
+  paciente     Paciente     @relation(fields: [pacienteId], references: [id])
+  profesional  Profesional  @relation(fields: [profesionalId], references: [id])
+  especialidad Especialidad @relation(fields: [especialidadId], references: [id])
+  creadoPor    Usuario      @relation("TurnosCreados", fields: [creadoPorId], references: [id])
+  canceladoPor Usuario?     @relation("TurnosCancelados", fields: [canceladoPorId], references: [id])
+
+  // LA REGLA CLAVE: un solo turno activo por profesional y horario.
+  // Como NULL ≠ NULL en PostgreSQL, los cancelados (NULL) no chocan entre sí.
+  @@unique([profesionalId, inicio, ocupaHorario], map: "turno_unico_por_horario")
+  @@map("turnos")
 }

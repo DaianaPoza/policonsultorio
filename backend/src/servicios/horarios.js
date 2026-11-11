@@ -67,3 +67,10 @@ export function generarHorarios(fecha, disponibilidades, ahora = new Date()) {
 
   return horarios.sort((a, b) => a.inicio.localeCompare(b.inicio));
 }
+
+
+// Instante → fecha "AAAA-MM-DD" según el calendario de Argentina
+// (2026-11-17T01:00Z es todavía el 16/11 en Argentina, a las 22:00)
+export function fechaArgentinaDe(instante) {
+  return instante.toLocaleDateString('en-CA', { timeZone: ZONA_HORARIA });
+}

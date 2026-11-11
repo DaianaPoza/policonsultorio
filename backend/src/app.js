@@ -6,6 +6,9 @@ import rutasYo from './rutas/yo.js';
 import rutasPacientes from './rutas/pacientes.js';
 import rutasEspecialidades from './rutas/especialidades.js';
 import rutasProfesionales from './rutas/profesionales.js';
+import rutasTurnos from './rutas/turnos.js';
+
+
 
 const app = express();
 
@@ -22,6 +25,9 @@ app.use('/api/yo', rutasYo);
 app.use('/api/pacientes', rutasPacientes);
 app.use('/api/especialidades', rutasEspecialidades);
 app.use('/api/profesionales', rutasProfesionales);
+app.use('/api/turnos', rutasTurnos);
+
+
 
 // Si ninguna ruta coincidió: 404
 app.use((req, res) => {
