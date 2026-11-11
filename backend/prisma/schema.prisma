@@ -26,6 +26,8 @@ model Usuario {
   paciente         Paciente? @relation("PacienteUsuario")
   pacientesCreados Paciente[] @relation("PacientesCreados")
 
+  profesional      Profesional?
+
   @@map("usuarios")
 }
 
@@ -120,4 +122,52 @@ model Paciente {
   creadoPor Usuario @relation("PacientesCreados", fields: [creadoPorId], references: [id])
 
   @@map("pacientes")
+}
+
+
+
+// Especialidades del policonsultorio
+model Especialidad {
+  id            Int                       @id @default(autoincrement())
+  nombre        String                    @unique
+  profesionales ProfesionalEspecialidad[]
+
+  @@map("especialidades")
+}
+
+// Datos propios del profesional
+model Profesional {
+  id               String                    @id @default(uuid())
+  usuarioId        String                    @unique @map("usuario_id")
+  matricula        String                    @unique
+  usuario          Usuario                   @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  especialidades   ProfesionalEspecialidad[]
+  disponibilidades Disponibilidad[]
+
+  @@map("profesionales")
+}
+
+// Muchos a muchos: qué especialidades tiene cada profesional
+model ProfesionalEspecialidad {
+  profesionalId  String       @map("profesional_id")
+  especialidadId Int          @map("especialidad_id")
+  profesional    Profesional  @relation(fields: [profesionalId], references: [id], onDelete: Cascade)
+  especialidad   Especialidad @relation(fields: [especialidadId], references: [id], onDelete: Restrict)
+
+  @@id([profesionalId, especialidadId])
+  @@map("profesional_especialidades")
+}
+
+// Reglas de atención semanales. diaSemana: 0 = domingo, 1 = lunes ... 6 = sábado
+// Las horas se guardan como texto "HH:MM" en hora de Argentina
+model Disponibilidad {
+  id            Int         @id @default(autoincrement())
+  profesionalId String      @map("profesional_id")
+  diaSemana     Int         @map("dia_semana")
+  horaInicio    String      @map("hora_inicio")
+  horaFin       String      @map("hora_fin")
+  duracionMin   Int         @map("duracion_min")
+  profesional   Profesional @relation(fields: [profesionalId], references: [id], onDelete: Cascade)
+
+  @@map("disponibilidades")
 }

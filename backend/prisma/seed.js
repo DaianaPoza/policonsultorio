@@ -97,6 +97,64 @@ async function main() {
 
 
 
+  // 4. Especialidades
+  const especialidades = ['Traumatología', 'Clínica médica', 'Kinesiología'];
+  for (const nombre of especialidades) {
+    await prisma.especialidad.upsert({ where: { nombre }, update: {}, create: { nombre } });
+  }
+
+  // 5. Profesionales: matrícula, especialidades y disponibilidad semanal
+  const profesionales = [
+    {
+      email: 'bruno@policonsultorio.test',
+      matricula: 'MN 100001',
+      especialidades: ['Traumatología', 'Kinesiología'],
+      disponibilidad: [
+        { diaSemana: 1, horaInicio: '09:00', horaFin: '13:00', duracionMin: 20 }, // lunes
+        { diaSemana: 3, horaInicio: '09:00', horaFin: '13:00', duracionMin: 20 }, // miércoles
+      ],
+    },
+    {
+      email: 'carla@policonsultorio.test',
+      matricula: 'MN 100002',
+      especialidades: ['Clínica médica'],
+      disponibilidad: [
+        { diaSemana: 2, horaInicio: '14:00', horaFin: '18:00', duracionMin: 30 }, // martes
+        { diaSemana: 4, horaInicio: '14:00', horaFin: '18:00', duracionMin: 30 }, // jueves
+      ],
+    },
+  ];
+
+  for (const datos of profesionales) {
+    const usuario = await prisma.usuario.findUnique({ where: { email: datos.email } });
+    const profesional = await prisma.profesional.upsert({
+      where: { usuarioId: usuario.id },
+      update: { matricula: datos.matricula },
+      create: { usuarioId: usuario.id, matricula: datos.matricula },
+    });
+
+    for (const nombreEspecialidad of datos.especialidades) {
+      const especialidad = await prisma.especialidad.findUnique({ where: { nombre: nombreEspecialidad } });
+      await prisma.profesionalEspecialidad.upsert({
+        where: {
+          profesionalId_especialidadId: { profesionalId: profesional.id, especialidadId: especialidad.id },
+        },
+        update: {},
+        create: { profesionalId: profesional.id, especialidadId: especialidad.id },
+      });
+    }
+
+    // Disponibilidad: borramos la anterior y la volvemos a crear (así el seed es repetible)
+    await prisma.disponibilidad.deleteMany({ where: { profesionalId: profesional.id } });
+    await prisma.disponibilidad.createMany({
+      data: datos.disponibilidad.map((bloque) => ({ ...bloque, profesionalId: profesional.id })),
+    });
+  }
+
+
+
+
+
   console.log(`Datos ficticios cargados: ${roles.length} roles y ${usuarios.length} usuarios.`);
   console.log(`Contraseña de prueba para todos: ${CLAVE_DE_PRUEBA}`);
 }
