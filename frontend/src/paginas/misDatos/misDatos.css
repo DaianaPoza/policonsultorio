@@ -1,0 +1,9 @@
+.mis-datos dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.5rem 1rem;
+}
+.mis-datos dt { font-weight: bold; }
+.mis-datos dd { margin: 0; }
+.mis-datos__nota { color: #555; font-size: 0.9rem; }
+.mis-datos__error { color: #c0392b; }

@@ -19,7 +19,8 @@ export async function pedirApi(ruta, opciones = {}) {
     const error = new Error(
       datos?.error || datos?.message || `Error ${respuesta.status}: el servidor no respondió correctamente`
     );
-    error.estado = respuesta.status; // 401, 403, 500...
+    error.estado = respuesta.status; // 400, 401, 403, 409...
+    error.detalles = datos?.detalles; // errores por campo (validación del servidor)
     throw error;
   }
   return datos;

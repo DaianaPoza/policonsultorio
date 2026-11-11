@@ -1,5 +1,6 @@
 import { Link, useNavigate } from 'react-router';
 import { useSesion } from '../../contexto/sesion/sesionContexto.js';
+import { tieneRol } from '../../utilidades/roles.js';
 import './encabezado.css';
 
 function Encabezado() {
@@ -18,6 +19,11 @@ function Encabezado() {
         {usuario ? (
           <>
             <Link to="/mi-panel">Mi panel</Link>
+            {tieneRol(usuario, 'paciente') && <Link to="/mis-datos">Mis datos</Link>}
+            {tieneRol(usuario, 'recepcion', 'admin') && <Link to="/pacientes">Pacientes</Link>}
+            {tieneRol(usuario, 'recepcion', 'admin', 'profesional') && (
+              <Link to="/pacientes/nuevo">Nuevo paciente</Link>
+            )}
             <span className="encabezado__usuario">{usuario.nombre}</span>
             <button onClick={manejarSalir}>Salir</button>
           </>

@@ -1,0 +1,7 @@
+/* En pantallas angostas la tabla se desplaza horizontalmente en lugar de romper la página */
+.pacientes__tabla-contenedor { overflow-x: auto; }
+.pacientes__tabla { width: 100%; border-collapse: collapse; min-width: 600px; }
+.pacientes__tabla th,
+.pacientes__tabla td { text-align: left; padding: 0.5rem; border-bottom: 1px solid #ddd; }
+.pacientes__tabla th { background: #e8f0f8; }
+.pacientes__error { color: #c0392b; }

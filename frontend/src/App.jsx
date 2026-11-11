@@ -4,6 +4,9 @@ import RutaProtegida from './componentes/rutaProtegida/rutaProtegida.jsx';
 import Inicio from './paginas/inicio/inicio.jsx';
 import Ingresar from './paginas/ingresar/ingresar.jsx';
 import MiPanel from './paginas/miPanel/miPanel.jsx';
+import MisDatos from './paginas/misDatos/misDatos.jsx';
+import Pacientes from './paginas/pacientes/pacientes.jsx';
+import NuevoPaciente from './paginas/nuevoPaciente/nuevoPaciente.jsx';
 
 function App() {
   return (
@@ -15,9 +18,21 @@ function App() {
           <Route path="/ingresar" element={<Ingresar />} />
           <Route
             path="/mi-panel"
+            element={<RutaProtegida><MiPanel /></RutaProtegida>}
+          />
+          <Route
+            path="/mis-datos"
+            element={<RutaProtegida roles={['paciente']}><MisDatos /></RutaProtegida>}
+          />
+          <Route
+            path="/pacientes"
+            element={<RutaProtegida roles={['recepcion', 'admin']}><Pacientes /></RutaProtegida>}
+          />
+          <Route
+            path="/pacientes/nuevo"
             element={
-              <RutaProtegida>
-                <MiPanel />
+              <RutaProtegida roles={['recepcion', 'admin', 'profesional']}>
+                <NuevoPaciente />
               </RutaProtegida>
             }
           />
