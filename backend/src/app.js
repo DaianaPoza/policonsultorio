@@ -3,6 +3,7 @@ import { toNodeHandler } from 'better-auth/node';
 import { auth } from './auth.js';
 import rutasSalud from './rutas/salud.js';
 import rutasYo from './rutas/yo.js';
+import rutasPacientes from './rutas/pacientes.js';
 
 const app = express();
 
@@ -16,6 +17,7 @@ app.use(express.json());
 // Rutas de la API
 app.use('/api/salud', rutasSalud);
 app.use('/api/yo', rutasYo);
+app.use('/api/pacientes', rutasPacientes);
 
 // Si ninguna ruta coincidió: 404
 app.use((req, res) => {

@@ -23,6 +23,9 @@ model Usuario {
   sesiones        Sesion[]
   cuentas         Cuenta[]
 
+  paciente         Paciente? @relation("PacienteUsuario")
+  pacientesCreados Paciente[] @relation("PacientesCreados")
+
   @@map("usuarios")
 }
 
@@ -97,4 +100,24 @@ model Verificacion {
   updatedAt  DateTime @updatedAt
 
   @@map("verificaciones")
+}
+
+
+
+
+// Datos propios del paciente (administrativos, NO clínicos)
+model Paciente {
+  id              String   @id @default(uuid())
+  usuarioId       String   @unique @map("usuario_id")
+  dni             String   @unique
+  fechaNacimiento DateTime @db.Date @map("fecha_nacimiento")
+  telefono        String?
+  creadoPorId     String   @map("creado_por_id")
+  creadoEn        DateTime @default(now()) @map("creado_en")
+  actualizadoEn   DateTime @updatedAt @map("actualizado_en")
+
+  usuario   Usuario @relation("PacienteUsuario", fields: [usuarioId], references: [id], onDelete: Cascade)
+  creadoPor Usuario @relation("PacientesCreados", fields: [creadoPorId], references: [id])
+
+  @@map("pacientes")
 }

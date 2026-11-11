@@ -71,6 +71,32 @@ async function main() {
     }
   }
 
+
+  // 3. Fichas de pacientes (datos ficticios), creadas "por" Rocío (recepción)
+  const rocio = await prisma.usuario.findUnique({ where: { email: 'rocio@policonsultorio.test' } });
+  const fichas = [
+    { email: 'ana@policonsultorio.test', dni: '30000001', fechaNacimiento: '1990-05-10', telefono: '1150000001' },
+    { email: 'luis@policonsultorio.test', dni: '30000002', fechaNacimiento: '1985-11-23', telefono: '1150000002' },
+    { email: 'carla@policonsultorio.test', dni: '30000003', fechaNacimiento: '1978-02-14', telefono: '1150000003' },
+  ];
+
+  for (const ficha of fichas) {
+    const usuario = await prisma.usuario.findUnique({ where: { email: ficha.email } });
+    await prisma.paciente.upsert({
+      where: { usuarioId: usuario.id },
+      update: {},
+      create: {
+        usuarioId: usuario.id,
+        dni: ficha.dni,
+        fechaNacimiento: new Date(ficha.fechaNacimiento),
+        telefono: ficha.telefono,
+        creadoPorId: rocio.id,
+      },
+    });
+  }
+
+
+
   console.log(`Datos ficticios cargados: ${roles.length} roles y ${usuarios.length} usuarios.`);
   console.log(`Contraseña de prueba para todos: ${CLAVE_DE_PRUEBA}`);
 }
