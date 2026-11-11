@@ -1,0 +1,47 @@
+// Configuración: qué cliente generar y a qué base conectarse
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Cada persona con acceso a la plataforma
+model Usuario {
+  id              String       @id @default(uuid())
+  nombre          String
+  email           String       @unique
+  emailVerificado Boolean      @default(false) @map("email_verificado")
+  imagen          String?
+  activo          Boolean      @default(true)
+  creadoEn        DateTime     @default(now()) @map("creado_en")
+  actualizadoEn   DateTime     @updatedAt @map("actualizado_en")
+  roles           UsuarioRol[]
+
+  @@map("usuarios")
+}
+
+// Roles posibles: paciente, profesional, recepcion, admin
+model Rol {
+  id          Int          @id @default(autoincrement())
+  nombre      String       @unique
+  descripcion String
+  usuarios    UsuarioRol[]
+
+  @@map("roles")
+}
+
+// Tabla intermedia: qué roles tiene cada usuario
+model UsuarioRol {
+  usuarioId  String   @map("usuario_id")
+  rolId      Int      @map("rol_id")
+  asignadoEn DateTime @default(now()) @map("asignado_en")
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  rol     Rol     @relation(fields: [rolId], references: [id], onDelete: Restrict)
+
+  @@id([usuarioId, rolId])
+  @@map("usuario_roles")
+}
