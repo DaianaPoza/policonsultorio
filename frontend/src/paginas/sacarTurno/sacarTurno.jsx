@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router';
 import { listarEspecialidades, listarProfesionales, obtenerHorarios } from '../../servicios/agenda.js';
+import { reservarTurno } from '../../servicios/turnos.js';
 import {
   fechaHoyArgentina,
   formatearFechaLarga,
   formatearFechaCorta,
+  formatearFechaHora,
   nombresDeDias,
   proximasFechas,
 } from '../../utilidades/fechas.js';
@@ -25,15 +28,15 @@ function SacarTurno() {
   const [elegido, setElegido] = useState(null);
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState('');
+  const [reservando, setReservando] = useState(false);
+  const [reservaConfirmada, setReservaConfirmada] = useState(null);
 
-  // Al abrir la página: traer las especialidades
   useEffect(() => {
     listarEspecialidades()
       .then(setEspecialidades)
       .catch((err) => setError(err.message));
   }, []);
 
-  // Busca horarios solo si ya hay profesional y fecha. Siempre limpia la elección anterior.
   async function buscarHorarios(idProfesional, fechaElegida) {
     setHorarios(null);
     setElegido(null);
@@ -51,13 +54,13 @@ function SacarTurno() {
     }
   }
 
-  // Paso 1: al cambiar la especialidad, se reinicia todo lo que depende de ella
   async function manejarEspecialidad(evento) {
     const id = evento.target.value;
     setEspecialidadId(id);
     setProfesionalId('');
     setProfesionales([]);
     setFecha('');
+    setReservaConfirmada(null);
     buscarHorarios('', '');
     if (!id) return;
     try {
@@ -67,17 +70,48 @@ function SacarTurno() {
     }
   }
 
-  // Paso 2: otro profesional puede atender otros días → se borra la fecha elegida
   function manejarProfesional(evento) {
     setProfesionalId(evento.target.value);
     setFecha('');
+    setReservaConfirmada(null);
     buscarHorarios('', '');
   }
 
-  // Paso 3
   function elegirFecha(fechaElegida) {
     setFecha(fechaElegida);
+    setReservaConfirmada(null);
     buscarHorarios(profesionalId, fechaElegida);
+  }
+
+  function elegirHorario(horario) {
+    setElegido(horario);
+    setReservaConfirmada(null);
+    setError('');
+  }
+
+  // Paso 5: enviar la reserva al servidor
+  async function confirmarReserva() {
+    setReservando(true);
+    setError('');
+    try {
+      const turno = await reservarTurno({
+        profesionalId,
+        especialidadId: Number(especialidadId),
+        inicio: elegido.inicio,
+      });
+      await buscarHorarios(profesionalId, fecha); // el horario reservado desaparece de la grilla
+      setReservaConfirmada(turno);
+    } catch (err) {
+      if (err.estado === 409) {
+        // Alguien lo reservó antes: actualizamos la grilla para que no vuelva a elegirlo
+        await buscarHorarios(profesionalId, fecha);
+        setError(`${err.message} La lista de horarios se actualizó.`);
+      } else {
+        setError(err.message);
+      }
+    } finally {
+      setReservando(false);
+    }
   }
 
   const profesionalElegido = profesionales.find((p) => p.id === profesionalId);
@@ -144,20 +178,30 @@ function SacarTurno() {
         </div>
       </div>
 
+      {reservaConfirmada && (
+        <div className="sacar-turno__confirmado" role="status">
+          <p>
+            <strong>¡Turno reservado!</strong>
+            <br />
+            {formatearFechaHora(reservaConfirmada.inicio)} h — {reservaConfirmada.profesional.nombre} (
+            {reservaConfirmada.especialidad})
+          </p>
+          <Link to="/turnos/mios">Ver mis turnos</Link>
+        </div>
+      )}
+
       {error && <p className="sacar-turno__error" role="alert">{error}</p>}
 
       {cargando && <p>Buscando horarios…</p>}
 
       {horarios && horarios.length === 0 && (
-        <p className="sacar-turno__aviso">
-          No quedan horarios disponibles ese día. Probá otra fecha.
-        </p>
+        <p className="sacar-turno__aviso">No quedan horarios disponibles ese día. Probá otra fecha.</p>
       )}
 
       {horarios && horarios.length > 0 && (
         <>
           <h3>4. Horarios disponibles — {formatearFechaLarga(fecha)}</h3>
-          <GrillaHorarios horarios={horarios} elegido={elegido} onElegir={setElegido} />
+          <GrillaHorarios horarios={horarios} elegido={elegido} onElegir={elegirHorario} />
         </>
       )}
 
@@ -168,8 +212,8 @@ function SacarTurno() {
             <br />
             {profesionalElegido?.nombre} — {especialidadElegida?.nombre}
           </p>
-          <button type="button" disabled>
-            Confirmar reserva (disponible en la Etapa 5)
+          <button type="button" onClick={confirmarReserva} disabled={reservando}>
+            {reservando ? 'Reservando…' : 'Confirmar reserva'}
           </button>
         </div>
       )}

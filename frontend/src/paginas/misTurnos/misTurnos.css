@@ -1,0 +1,26 @@
+.mis-turnos { max-width: 640px; }
+.mis-turnos__lista { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 0.75rem; }
+.mis-turnos__error { color: #c0392b; }
+
+.tarjeta-turno {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: #fff;
+}
+.tarjeta-turno__estado {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  border: 1px solid currentColor;
+}
+.tarjeta-turno__estado--reservado { color: #1f4e79; }
+.tarjeta-turno__estado--cancelado { color: #c0392b; }
+.tarjeta-turno__estado--atendido { color: #2e8b57; }
+.tarjeta-turno__estado--ausente { color: #8a5a00; }
+.tarjeta-turno__cancelar { background: #c0392b; }

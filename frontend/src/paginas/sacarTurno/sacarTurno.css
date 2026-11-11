@@ -38,3 +38,11 @@
   background: #1f4e79;
   color: #fff;
 }
+
+.sacar-turno__confirmado {
+  margin: 1rem 0;
+  padding: 1rem;
+  border: 1px solid #2e8b57;
+  border-radius: 8px;
+  background: #e8f6ec;
+}

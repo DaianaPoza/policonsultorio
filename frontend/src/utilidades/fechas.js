@@ -72,3 +72,20 @@ export function formatearFechaCorta(fecha) {
     month: '2-digit',
   });
 }
+
+
+
+// Instante real (por ejemplo, el inicio de un turno) → "miércoles, 18/11/2026, 10:00"
+// Acá SÍ usamos la zona de Argentina: es un momento concreto, no solo un día del calendario.
+export function formatearFechaHora(textoIso) {
+  return new Date(textoIso).toLocaleString('es-AR', {
+    timeZone: ZONA_HORARIA,
+    weekday: 'long',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  });
+}

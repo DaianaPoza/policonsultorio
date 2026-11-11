@@ -8,7 +8,7 @@ import MisDatos from './paginas/misDatos/misDatos.jsx';
 import Pacientes from './paginas/pacientes/pacientes.jsx';
 import NuevoPaciente from './paginas/nuevoPaciente/nuevoPaciente.jsx';
 import SacarTurno from './paginas/sacarTurno/sacarTurno.jsx';
-
+import MisTurnos from './paginas/misTurnos/misTurnos.jsx';
 
 
 function App() {
@@ -43,6 +43,14 @@ function App() {
             path="/turnos/nuevo"
             element={<RutaProtegida roles={['paciente']}><SacarTurno /></RutaProtegida>}
           />
+
+          <Route
+            path="/turnos/mios"
+            element={<RutaProtegida roles={['paciente']}><MisTurnos /></RutaProtegida>}
+          />
+
+
+
 
           <Route path="*" element={<p>Página no encontrada.</p>} />
         </Routes>
