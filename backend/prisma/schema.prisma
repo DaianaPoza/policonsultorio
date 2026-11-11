@@ -207,6 +207,9 @@ model Turno {
   creadoEn       DateTime    @default(now()) @map("creado_en")
   canceladoPorId String?     @map("cancelado_por_id")
   canceladoEn    DateTime?   @map("cancelado_en")
+ emailEstado    EstadoEmail @default(pendiente) @map("email_estado")
+  emailError     String?     @map("email_error")
+
 
   paciente     Paciente     @relation(fields: [pacienteId], references: [id])
   profesional  Profesional  @relation(fields: [profesionalId], references: [id])
@@ -218,4 +221,14 @@ model Turno {
   // Como NULL ≠ NULL en PostgreSQL, los cancelados (NULL) no chocan entre sí.
   @@unique([profesionalId, inicio, ocupaHorario], map: "turno_unico_por_horario")
   @@map("turnos")
+}
+
+
+// Resultado del envío del correo de confirmación
+enum EstadoEmail {
+  pendiente
+  enviado
+  fallido
+
+  @@map("estado_email")
 }

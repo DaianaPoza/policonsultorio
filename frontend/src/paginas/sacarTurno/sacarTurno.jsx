@@ -178,7 +178,7 @@ function SacarTurno() {
         </div>
       </div>
 
-      {reservaConfirmada && (
+           {reservaConfirmada && (
         <div className="sacar-turno__confirmado" role="status">
           <p>
             <strong>¡Turno reservado!</strong>
@@ -186,6 +186,14 @@ function SacarTurno() {
             {formatearFechaHora(reservaConfirmada.inicio)} h — {reservaConfirmada.profesional.nombre} (
             {reservaConfirmada.especialidad})
           </p>
+          {reservaConfirmada.emailEstado === 'enviado' ? (
+            <p>Te enviamos un correo de confirmación.</p>
+          ) : (
+            <p className="sacar-turno__aviso-correo">
+              Tu turno quedó reservado, pero no pudimos enviarte el correo de confirmación.
+              Podés consultarlo cuando quieras en "Mis turnos".
+            </p>
+          )}
           <Link to="/turnos/mios">Ver mis turnos</Link>
         </div>
       )}

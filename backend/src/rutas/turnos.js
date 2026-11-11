@@ -5,6 +5,8 @@ import { requiereSesion } from '../middlewares/requiereSesion.js';
 import { requiereRol } from '../middlewares/requiereRol.js';
 import { calcularAgenda } from '../servicios/agenda.js';
 import { fechaArgentinaDe } from '../servicios/horarios.js';
+import { enviarConfirmacionTurno } from '../servicios/correosTurnos.js';
+
 
 const router = Router();
 router.use(requiereSesion);
@@ -17,6 +19,7 @@ const seleccionTurno = {
   estado: true,
   creadoEn: true,
   canceladoEn: true,
+   emailEstado: true,
   especialidad: { select: { nombre: true } },
   profesional: { select: { id: true, matricula: true, usuario: { select: { nombre: true } } } },
 };
@@ -31,6 +34,7 @@ function darFormaTurno(t) {
     profesional: { id: t.profesional.id, nombre: t.profesional.usuario.nombre, matricula: t.profesional.matricula },
     creadoEn: t.creadoEn,
     canceladoEn: t.canceladoEn,
+     emailEstado: t.emailEstado,
   };
 }
 
@@ -79,9 +83,10 @@ router.post('/', requiereRol('paciente'), async (req, res) => {
     return res.status(409).json({ error: 'Ese horario ya fue reservado. Elegí otro.' });
   }
 
-  // 4. Guardar. Si otro pedido ganó en el último milisegundo, la BASE lo rechaza (P2002)
+    // 4. Guardar. Si otro pedido ganó en el último milisegundo, la BASE lo rechaza (P2002)
+  let turno;
   try {
-    const turno = await prisma.turno.create({
+    turno = await prisma.turno.create({
       data: {
         pacienteId: paciente.id,
         profesionalId,
@@ -92,15 +97,19 @@ router.post('/', requiereRol('paciente'), async (req, res) => {
       },
       select: seleccionTurno,
     });
-    res.status(201).json(darFormaTurno(turno));
   } catch (error) {
     if (error.code === 'P2002') {
       return res.status(409).json({ error: 'Ese horario acaba de ser reservado por otra persona. Elegí otro.' });
     }
     throw error;
   }
-});
 
+  // 5. El turno YA está guardado. El correo es un paso aparte: si falla, el turno se conserva.
+  const emailEstado = await enviarConfirmacionTurno(turno.id);
+
+  res.status(201).json({ ...darFormaTurno(turno), emailEstado });
+
+});
 // ---------------------------------------------------------------
 // GET /api/turnos/mios → los turnos del paciente que inició sesión
 // ---------------------------------------------------------------
