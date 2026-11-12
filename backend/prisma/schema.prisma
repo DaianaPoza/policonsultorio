@@ -31,6 +31,8 @@ model Usuario {
   turnosCreados    Turno[]      @relation("TurnosCreados")
   turnosCancelados Turno[]      @relation("TurnosCancelados")
 
+ datosCargados    DatoRelevante[]
+  auditorias       Auditoria[]
   @@map("usuarios")
 }
 
@@ -125,6 +127,7 @@ model Paciente {
   creadoPor Usuario @relation("PacientesCreados", fields: [creadoPorId], references: [id])
 
   turnos    Turno[]
+    historia  HistoriaClinica?
 
   @@map("pacientes")
 }
@@ -150,6 +153,7 @@ model Profesional {
   especialidades   ProfesionalEspecialidad[]
   disponibilidades Disponibilidad[]
     turnos           Turno[]
+      registros        RegistroClinico[]
 
   @@map("profesionales")
 }
@@ -216,7 +220,7 @@ model Turno {
   especialidad Especialidad @relation(fields: [especialidadId], references: [id])
   creadoPor    Usuario      @relation("TurnosCreados", fields: [creadoPorId], references: [id])
   canceladoPor Usuario?     @relation("TurnosCancelados", fields: [canceladoPorId], references: [id])
-
+  registro     RegistroClinico?
   // LA REGLA CLAVE: un solo turno activo por profesional y horario.
   // Como NULL ≠ NULL en PostgreSQL, los cancelados (NULL) no chocan entre sí.
   @@unique([profesionalId, inicio, ocupaHorario], map: "turno_unico_por_horario")
@@ -231,4 +235,97 @@ enum EstadoEmail {
   fallido
 
   @@map("estado_email")
+}
+
+// ===================== HISTORIA CLÍNICA =====================
+
+// Una historia por paciente
+model HistoriaClinica {
+  id         String            @id @default(uuid())
+  pacienteId String            @unique @map("paciente_id")
+  creadaEn   DateTime          @default(now()) @map("creada_en")
+  paciente   Paciente          @relation(fields: [pacienteId], references: [id])
+  datos      DatoRelevante[]
+  registros  RegistroClinico[]
+
+  @@map("historias_clinicas")
+}
+
+enum TipoDato {
+  alergia
+  medicacion
+  antecedente
+
+  @@map("tipo_dato")
+}
+
+// Quién aportó el dato: lo declaró el paciente o lo registró un profesional
+enum OrigenDato {
+  paciente
+  profesional
+
+  @@map("origen_dato")
+}
+
+// Alergias, medicación y antecedentes. "Borrar" = activo false (queda el rastro)
+model DatoRelevante {
+  id           String          @id @default(uuid())
+  historiaId   String          @map("historia_id")
+  tipo         TipoDato
+  descripcion  String
+  origen       OrigenDato
+  activo       Boolean         @default(true)
+  cargadoPorId String          @map("cargado_por_id")
+  creadoEn     DateTime        @default(now()) @map("creado_en")
+  historia     HistoriaClinica @relation(fields: [historiaId], references: [id])
+  cargadoPor   Usuario         @relation(fields: [cargadoPorId], references: [id])
+
+  @@map("datos_relevantes")
+}
+
+enum EstadoRegistro {
+  borrador
+  firmado
+
+  @@map("estado_registro")
+}
+
+// Lo que escribe el profesional en una consulta. Firmado = no se modifica más.
+model RegistroClinico {
+  id            String            @id @default(uuid())
+  historiaId    String            @map("historia_id")
+  profesionalId String            @map("profesional_id")
+  turnoId       String?           @unique @map("turno_id")
+  enmiendaDeId  String?           @map("enmienda_de_id")
+  motivo        String
+  antecedentes  String?
+  evolucion     String
+  indicaciones  String?
+  estado        EstadoRegistro    @default(borrador)
+  creadoEn      DateTime          @default(now()) @map("creado_en")
+  actualizadoEn DateTime          @updatedAt @map("actualizado_en")
+  firmadoEn     DateTime?         @map("firmado_en")
+  historia      HistoriaClinica   @relation(fields: [historiaId], references: [id])
+  profesional   Profesional       @relation(fields: [profesionalId], references: [id])
+  turno         Turno?            @relation(fields: [turnoId], references: [id])
+  enmiendaDe    RegistroClinico?  @relation("Enmiendas", fields: [enmiendaDeId], references: [id])
+  enmiendas     RegistroClinico[] @relation("Enmiendas")
+
+  @@map("registros_clinicos")
+}
+
+// Registro de accesos y cambios. NO guarda contenido clínico, solo qué pasó.
+model Auditoria {
+  id         Int      @id @default(autoincrement())
+  usuarioId  String   @map("usuario_id")
+  accion     String
+  entidad    String
+  entidadId  String   @map("entidad_id")
+  pacienteId String?  @map("paciente_id")
+  detalle    Json?
+  creadoEn   DateTime @default(now()) @map("creado_en")
+  usuario    Usuario  @relation(fields: [usuarioId], references: [id])
+
+  @@index([pacienteId])
+  @@map("auditoria")
 }

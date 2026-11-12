@@ -4,7 +4,7 @@ import prisma from '../db.js';
 import { requiereSesion } from '../middlewares/requiereSesion.js';
 import { requiereRol } from '../middlewares/requiereRol.js';
 import { instanteArgentina, sumarDias } from '../servicios/horarios.js';
-
+import { registrarAuditoria } from '../servicios/auditoria.js';
 const router = Router();
 
 // Todas las rutas: sesión + rol profesional
@@ -98,7 +98,7 @@ router.patch('/turnos/:id/estado', async (req, res) => {
 
   const turno = await prisma.turno.findUnique({
     where: { id: req.params.id },
-    select: { id: true, profesionalId: true, estado: true, inicio: true },
+        select: { id: true, profesionalId: true, estado: true, inicio: true, pacienteId: true },
   });
   if (!turno) return res.status(404).json({ error: 'Turno no encontrado' });
 
@@ -121,6 +121,12 @@ router.patch('/turnos/:id/estado', async (req, res) => {
   if (count === 0) {
     return res.status(409).json({ error: 'El turno fue modificado por otra persona' });
   }
+
+  await registrarAuditoria({
+    usuarioId: req.usuario.id, accion: 'cambiar_estado_turno', entidad: 'turno', entidadId: turno.id,
+    pacienteId: turno.pacienteId, detalle: { estado },
+  });
+
 
   res.json({ id: turno.id, estado });
 });

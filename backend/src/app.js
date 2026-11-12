@@ -8,7 +8,8 @@ import rutasEspecialidades from './rutas/especialidades.js';
 import rutasProfesionales from './rutas/profesionales.js';
 import rutasTurnos from './rutas/turnos.js';
 import rutasAgenda from './rutas/agenda.js';
-
+import rutasHistorias from './rutas/historias.js';
+import rutasAuditoria from './rutas/auditoria.js';
 
 const app = express();
 
@@ -27,7 +28,8 @@ app.use('/api/especialidades', rutasEspecialidades);
 app.use('/api/profesionales', rutasProfesionales);
 app.use('/api/turnos', rutasTurnos);
 app.use('/api/agenda', rutasAgenda);
-
+app.use('/api/historias', rutasHistorias);
+app.use('/api/auditoria', rutasAuditoria);
 
 
 // Si ninguna ruta coincidió: 404
