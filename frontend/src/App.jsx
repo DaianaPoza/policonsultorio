@@ -9,7 +9,7 @@ import Pacientes from './paginas/pacientes/pacientes.jsx';
 import NuevoPaciente from './paginas/nuevoPaciente/nuevoPaciente.jsx';
 import SacarTurno from './paginas/sacarTurno/sacarTurno.jsx';
 import MisTurnos from './paginas/misTurnos/misTurnos.jsx';
-
+import MiAgenda from './paginas/miAgenda/miAgenda.jsx';
 
 function App() {
   return (
@@ -49,6 +49,11 @@ function App() {
             element={<RutaProtegida roles={['paciente']}><MisTurnos /></RutaProtegida>}
           />
 
+
+          <Route
+            path="/agenda"
+            element={<RutaProtegida roles={['profesional']}><MiAgenda /></RutaProtegida>}
+          />
 
 
 

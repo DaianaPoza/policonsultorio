@@ -7,7 +7,7 @@ import rutasPacientes from './rutas/pacientes.js';
 import rutasEspecialidades from './rutas/especialidades.js';
 import rutasProfesionales from './rutas/profesionales.js';
 import rutasTurnos from './rutas/turnos.js';
-
+import rutasAgenda from './rutas/agenda.js';
 
 
 const app = express();
@@ -26,6 +26,7 @@ app.use('/api/pacientes', rutasPacientes);
 app.use('/api/especialidades', rutasEspecialidades);
 app.use('/api/profesionales', rutasProfesionales);
 app.use('/api/turnos', rutasTurnos);
+app.use('/api/agenda', rutasAgenda);
 
 
 

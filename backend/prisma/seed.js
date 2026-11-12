@@ -1,7 +1,7 @@
 // Carga datos FICTICIOS para desarrollo. Se puede ejecutar varias veces sin duplicar.
 import prisma from '../src/db.js';
 import { auth } from '../src/auth.js';
-
+import { fechaHoyArgentina, sumarDias, instanteArgentina } from '../src/servicios/horarios.js';
 // Contraseña de prueba para todas las cuentas ficticias. Jamás usar algo así en producción.
 const CLAVE_DE_PRUEBA = 'Prueba1234!';
 
@@ -152,7 +152,39 @@ async function main() {
   }
 
 
+  // 6. Turnos PASADOS de ejemplo para practicar "atendido / ausente".
+  //    Se crean directo en la base: son datos históricos, no pasan por las reglas de reserva.
+  const hoy = fechaHoyArgentina();
+  const bruno = await prisma.profesional.findFirst({
+    where: { usuario: { email: 'bruno@policonsultorio.test' } },
+  });
+  const traumatologia = await prisma.especialidad.findUnique({ where: { nombre: 'Traumatología' } });
 
+  const turnosPasados = [
+    { email: 'luis@policonsultorio.test', fecha: sumarDias(hoy, -1), hora: '10:00' },
+    { email: 'carla@policonsultorio.test', fecha: sumarDias(hoy, -1), hora: '10:20' },
+    { email: 'ana@policonsultorio.test', fecha: sumarDias(hoy, -2), hora: '11:00' },
+  ];
+
+  for (const t of turnosPasados) {
+    const paciente = await prisma.paciente.findFirst({ where: { usuario: { email: t.email } } });
+    const inicio = instanteArgentina(t.fecha, t.hora);
+    await prisma.turno.upsert({
+      where: {
+        profesionalId_inicio_ocupaHorario: { profesionalId: bruno.id, inicio, ocupaHorario: true },
+      },
+      update: {},
+      create: {
+        pacienteId: paciente.id,
+        profesionalId: bruno.id,
+        especialidadId: traumatologia.id,
+        inicio,
+        fin: new Date(inicio.getTime() + 20 * 60 * 1000),
+        creadoPorId: rocio.id,
+        emailEstado: 'enviado',
+      },
+    });
+  }
 
 
   console.log(`Datos ficticios cargados: ${roles.length} roles y ${usuarios.length} usuarios.`);

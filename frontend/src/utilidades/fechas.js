@@ -89,3 +89,26 @@ export function formatearFechaHora(textoIso) {
     hour12: false,
   });
 }
+
+
+// Instante → "10:00" en hora de Argentina
+export function formatearHora(textoIso) {
+  return new Date(textoIso).toLocaleTimeString('es-AR', {
+    timeZone: ZONA_HORARIA,
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  });
+}
+
+// Fecha de nacimiento (guardada en UTC, sin hora) → edad en años cumplidos hoy
+export function calcularEdad(fechaNacimientoIso) {
+  const nacimiento = new Date(fechaNacimientoIso);
+  const [anio, mes, dia] = fechaHoyArgentina().split('-').map(Number);
+  let edad = anio - nacimiento.getUTCFullYear();
+  const yaCumplio =
+    mes > nacimiento.getUTCMonth() + 1 ||
+    (mes === nacimiento.getUTCMonth() + 1 && dia >= nacimiento.getUTCDate());
+  if (!yaCumplio) edad -= 1;
+  return edad;
+}
