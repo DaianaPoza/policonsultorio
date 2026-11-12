@@ -38,11 +38,13 @@ const esquemaRegistro = z.object({
 });
 
 const esquemaEnmienda = esquemaRegistro.omit({ turnoId: true });
-const esquemaEdicion = esquemaEnmienda.partial(); // todos los campos opcionales
+const esquemaEdicion = esquemaEnmienda.partial();
 
+// Solo los profesionales cargan datos. "origen" indica de dónde viene la información.
 const esquemaDato = z.object({
   tipo: z.enum(['alergia', 'medicacion', 'antecedente'], 'Tipo inválido: alergia, medicacion o antecedente'),
   descripcion: z.string().trim().min(2, 'La descripción es demasiado corta').max(500),
+  origen: z.enum(['paciente', 'profesional'], 'Origen inválido').default('profesional'),
 });
 
 const seleccionRegistro = {
@@ -83,10 +85,10 @@ async function explicarRechazo(res, registroId, profesionalId) {
 }
 
 // =============================================================
-// PACIENTE: su propia historia (rutas "/mia", van ANTES de "/:pacienteId")
+// PACIENTE: consulta de su propia historia (SOLO LECTURA)
 // =============================================================
 
-// GET /api/historias/mia → mis datos relevantes + fecha, profesional e indicaciones de consultas firmadas
+// GET /api/historias/mia → datos relevantes + fecha, profesional e indicaciones de consultas firmadas
 router.get('/mia', requiereRol('paciente'), async (req, res) => {
   const paciente = await prisma.paciente.findUnique({ where: { usuarioId: req.usuario.id }, select: { id: true } });
   if (!paciente) return res.status(404).json({ error: 'No hay ficha de paciente asociada a tu cuenta' });
@@ -104,7 +106,7 @@ router.get('/mia', requiereRol('paciente'), async (req, res) => {
       select: {
         id: true,
         creadoEn: true,
-        indicaciones: true, // solo indicaciones: la evolución NO se muestra en esta versión
+        indicaciones: true, // la evolución NO se muestra al paciente en esta versión
         enmiendaDeId: true,
         profesional: { select: { usuario: { select: { nombre: true } } } },
       },
@@ -124,48 +126,8 @@ router.get('/mia', requiereRol('paciente'), async (req, res) => {
   });
 });
 
-// POST /api/historias/mia/datos → el paciente declara una alergia, medicación o antecedente
-router.post('/mia/datos', requiereRol('paciente'), async (req, res) => {
-  const resultado = esquemaDato.safeParse(req.body);
-  if (!resultado.success) return responderErrorValidacion(res, resultado);
-
-  const paciente = await prisma.paciente.findUnique({ where: { usuarioId: req.usuario.id }, select: { id: true } });
-  if (!paciente) return res.status(404).json({ error: 'No hay ficha de paciente asociada a tu cuenta' });
-
-  const historia = await obtenerOCrearHistoria(paciente.id);
-  const dato = await prisma.datoRelevante.create({
-    data: { ...resultado.data, historiaId: historia.id, origen: 'paciente', cargadoPorId: req.usuario.id },
-    select: { id: true, tipo: true, descripcion: true, origen: true, creadoEn: true },
-  });
-
-  await registrarAuditoria({
-    usuarioId: req.usuario.id, accion: 'agregar_dato', entidad: 'dato_relevante', entidadId: dato.id, pacienteId: paciente.id,
-  });
-  res.status(201).json(dato);
-});
-
-// PATCH /api/historias/mia/datos/:datoId/desactivar → quitar un dato que YO declaré
-router.patch('/mia/datos/:datoId/desactivar', requiereRol('paciente'), async (req, res) => {
-  // Condición completa en la base: el dato es mío, lo declaré yo y sigue activo
-  const { count } = await prisma.datoRelevante.updateMany({
-    where: {
-      id: req.params.datoId,
-      origen: 'paciente',
-      activo: true,
-      historia: { paciente: { usuarioId: req.usuario.id } },
-    },
-    data: { activo: false },
-  });
-  if (count === 0) return res.status(404).json({ error: 'Dato no encontrado' });
-
-  await registrarAuditoria({
-    usuarioId: req.usuario.id, accion: 'desactivar_dato', entidad: 'dato_relevante', entidadId: req.params.datoId,
-  });
-  res.json({ id: req.params.datoId, activo: false });
-});
-
 // =============================================================
-// PROFESIONAL: registros (rutas "/registros/...", también antes de "/:pacienteId")
+// PROFESIONAL: registros y datos (rutas específicas, antes de "/:pacienteId")
 // =============================================================
 
 // PATCH /api/historias/registros/:registroId → editar MI borrador
@@ -179,7 +141,6 @@ router.patch('/registros/:registroId', requiereRol('profesional'), async (req, r
     return res.status(400).json({ error: 'No hay cambios para guardar' });
   }
 
-  // Solo si SOY el autor y SIGUE en borrador. Si está firmado, no se toca nada.
   const { count } = await prisma.registroClinico.updateMany({
     where: { id: req.params.registroId, profesionalId: ficha.id, estado: 'borrador' },
     data: resultado.data,
@@ -192,7 +153,7 @@ router.patch('/registros/:registroId', requiereRol('profesional'), async (req, r
   });
   await registrarAuditoria({
     usuarioId: req.usuario.id, accion: 'editar_borrador', entidad: 'registro_clinico', entidadId: registro.id,
-    pacienteId: registro.historia.pacienteId, detalle: { campos: Object.keys(resultado.data) }, // qué campos, no su contenido
+    pacienteId: registro.historia.pacienteId, detalle: { campos: Object.keys(resultado.data) },
   });
   const { historia, ...datosRegistro } = registro;
   res.json(darFormaRegistro(datosRegistro));
@@ -221,7 +182,7 @@ router.post('/registros/:registroId/firmar', requiereRol('profesional'), async (
   res.json(darFormaRegistro(datosRegistro));
 });
 
-// POST /api/historias/registros/:registroId/enmiendas → corregir un registro FIRMADO (de cualquier profesional)
+// POST /api/historias/registros/:registroId/enmiendas → corregir un registro FIRMADO
 router.post('/registros/:registroId/enmiendas', requiereRol('profesional'), async (req, res) => {
   const ficha = await obtenerFichaProfesional(req.usuario.id);
   if (!ficha) return res.status(403).json({ error: 'Tu cuenta no tiene ficha de profesional' });
@@ -242,7 +203,6 @@ router.post('/registros/:registroId/enmiendas', requiereRol('profesional'), asyn
   const resultado = esquemaEnmienda.safeParse(req.body);
   if (!resultado.success) return responderErrorValidacion(res, resultado);
 
-  // La enmienda es un registro NUEVO, de quien la escribe, vinculado al original (que no cambia)
   const enmienda = await prisma.registroClinico.create({
     data: { ...resultado.data, historiaId: original.historiaId, profesionalId: ficha.id, enmiendaDeId: original.id },
     select: seleccionRegistro,
@@ -254,15 +214,40 @@ router.post('/registros/:registroId/enmiendas', requiereRol('profesional'), asyn
   res.status(201).json(darFormaRegistro(enmienda));
 });
 
+// PATCH /api/historias/datos/:datoId/desactivar → un profesional quita un dato (no se borra: queda el rastro)
+router.patch('/datos/:datoId/desactivar', requiereRol('profesional'), async (req, res) => {
+  const dato = await prisma.datoRelevante.findUnique({
+    where: { id: req.params.datoId },
+    select: { id: true, historia: { select: { pacienteId: true } } },
+  });
+  if (!dato) return res.status(404).json({ error: 'Dato no encontrado' });
+
+  if (!(await puedeLeerHistoria(req.usuario, dato.historia.pacienteId))) {
+    return res.status(403).json({ error: 'No tenés permiso sobre esta historia clínica' });
+  }
+
+  const { count } = await prisma.datoRelevante.updateMany({
+    where: { id: dato.id, activo: true },
+    data: { activo: false },
+  });
+  if (count === 0) return res.status(409).json({ error: 'El dato ya estaba desactivado' });
+
+  await registrarAuditoria({
+    usuarioId: req.usuario.id, accion: 'desactivar_dato', entidad: 'dato_relevante', entidadId: dato.id,
+    pacienteId: dato.historia.pacienteId,
+  });
+  res.json({ id: dato.id, activo: false });
+});
+
 // =============================================================
 // PROFESIONAL: historia de un paciente
 // =============================================================
 
-// GET /api/historias/:pacienteId → la historia completa (firmados de todos + MIS borradores)
+// GET /api/historias/:pacienteId → historia completa (firmados de todos + MIS borradores)
 router.get('/:pacienteId', requiereRol('profesional'), async (req, res) => {
   const ficha = await obtenerFichaProfesional(req.usuario.id);
-  // Importante: sin este control, ficha.id sería undefined, y en Prisma un filtro
-  // con undefined significa "sin filtro" → se verían los borradores de TODOS.
+  // Sin este control, ficha.id sería undefined, y en Prisma un filtro con undefined
+  // significa "sin filtro" → se verían los borradores de TODOS.
   if (!ficha) return res.status(403).json({ error: 'Tu cuenta no tiene ficha de profesional' });
 
   const paciente = await prisma.paciente.findUnique({
@@ -289,14 +274,13 @@ router.get('/:pacienteId', requiereRol('profesional'), async (req, res) => {
     prisma.registroClinico.findMany({
       where: {
         historiaId: historia.id,
-        OR: [{ estado: 'firmado' }, { profesionalId: ficha.id }], // firmados de todos + mis borradores
+        OR: [{ estado: 'firmado' }, { profesionalId: ficha.id }],
       },
       select: seleccionRegistro,
       orderBy: { creadoEn: 'desc' },
     }),
   ]);
 
-  // Auditoría de LECTURA: queda registrado aunque solo haya mirado
   await registrarAuditoria({
     usuarioId: req.usuario.id, accion: 'ver_historia', entidad: 'historia_clinica', entidadId: historia.id,
     pacienteId: paciente.id,
@@ -304,6 +288,7 @@ router.get('/:pacienteId', requiereRol('profesional'), async (req, res) => {
 
   res.json({
     historiaId: historia.id,
+    miProfesionalId: ficha.id, // para que la pantalla sepa cuáles registros son míos (el servidor igual lo controla)
     paciente: {
       id: paciente.id,
       nombre: paciente.usuario.nombre,
@@ -330,7 +315,6 @@ router.post('/:pacienteId/registros', requiereRol('profesional'), async (req, re
   if (!resultado.success) return responderErrorValidacion(res, resultado);
   const { turnoId, ...contenido } = resultado.data;
 
-  // Si se vincula a un turno: tiene que ser de ESTE paciente, de MI agenda y no cancelado
   if (turnoId) {
     const turno = await prisma.turno.findUnique({
       where: { id: turnoId },
@@ -373,14 +357,17 @@ router.post('/:pacienteId/datos', requiereRol('profesional'), async (req, res) =
 
   const historia = await obtenerOCrearHistoria(paciente.id);
   const dato = await prisma.datoRelevante.create({
-    data: { ...resultado.data, historiaId: historia.id, origen: 'profesional', cargadoPorId: req.usuario.id },
-    select: { id: true, tipo: true, descripcion: true, origen: true, creadoEn: true },
+    data: { ...resultado.data, historiaId: historia.id, cargadoPorId: req.usuario.id },
+    select: {
+      id: true, tipo: true, descripcion: true, origen: true, creadoEn: true,
+      cargadoPor: { select: { nombre: true } },
+    },
   });
 
   await registrarAuditoria({
     usuarioId: req.usuario.id, accion: 'agregar_dato', entidad: 'dato_relevante', entidadId: dato.id, pacienteId: paciente.id,
   });
-  res.status(201).json(dato);
+  res.status(201).json({ ...dato, cargadoPor: dato.cargadoPor.nombre });
 });
 
 export default router;

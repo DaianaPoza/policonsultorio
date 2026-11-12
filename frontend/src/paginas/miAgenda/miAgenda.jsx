@@ -1,3 +1,5 @@
+import { Link } from 'react-router';
+
 import { useEffect, useState } from 'react';
 import { obtenerMiAgenda, cambiarEstadoTurno } from '../../servicios/agendaProfesional.js';
 import {
@@ -91,6 +93,14 @@ function MiAgenda() {
                   <br />
                   DNI {t.paciente.dni} · {calcularEdad(t.paciente.fechaNacimiento)} años · {t.especialidad}
                 </div>
+
+                {t.estado !== 'cancelado' && (
+                  <Link className="turno-agenda__historia" to={`/historias/${t.paciente.id}?turno=${t.id}`}>
+                    Historia clínica
+                  </Link>
+                )}
+
+
                 <span className={`turno-agenda__estado turno-agenda__estado--${t.estado}`}>
                   {NOMBRES_ESTADO[t.estado]}
                 </span>

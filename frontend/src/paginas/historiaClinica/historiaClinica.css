@@ -1,0 +1,35 @@
+.historia { max-width: 820px; }
+.historia__paciente { font-size: 1.1rem; }
+.historia__mensaje { background: #e8f6ec; border: 1px solid #2e8b57; padding: 0.6rem 0.8rem; border-radius: 6px; }
+.historia__error { color: #c0392b; }
+.historia__aviso { background: #fff8e1; border: 1px solid #e0b000; padding: 0.6rem 0.8rem; border-radius: 6px; }
+.historia__seccion { margin-top: 1.5rem; }
+.historia__titulo-seccion { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.historia__boton-secundario { background: #777; }
+
+.historia__formulario-dato { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+.historia__formulario-dato input { flex: 1; min-width: 180px; }
+.historia__formulario-dato select { padding: 0.5rem; border: 1px solid #bbb; border-radius: 6px; font: inherit; }
+
+.historia__datos { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.dato {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem;
+  padding: 0.5rem 0.75rem; border: 1px solid #ddd; border-left: 6px solid #1f4e79; border-radius: 6px; background: #fff;
+}
+.dato--alergia { border-left-color: #c0392b; }
+.dato__tipo { font-weight: bold; min-width: 6.5rem; }
+.dato__descripcion { flex: 1; min-width: 150px; }
+.dato__origen { font-size: 0.85rem; color: #555; }
+
+.registro { border: 1px solid #ddd; border-radius: 8px; padding: 0.75rem 1rem; margin-bottom: 0.75rem; background: #fff; }
+.registro--borrador { border-style: dashed; border-color: #8a5a00; background: #fffcf2; }
+.registro__encabezado { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; }
+.registro__estado { font-size: 0.85rem; padding: 0.1rem 0.5rem; border-radius: 999px; border: 1px solid currentColor; }
+.registro__estado--borrador { color: #8a5a00; }
+.registro__estado--firmado { color: #2e8b57; }
+.registro__enmienda { font-style: italic; color: #1f4e79; margin: 0.5rem 0 0; }
+.registro__contenido { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; }
+.registro__contenido dt { font-weight: bold; }
+.registro__contenido dd { margin: 0; white-space: pre-wrap; }
+.registro__acciones { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
+.registro__firmar { background: #1f4e79; }

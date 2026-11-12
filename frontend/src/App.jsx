@@ -10,6 +10,8 @@ import NuevoPaciente from './paginas/nuevoPaciente/nuevoPaciente.jsx';
 import SacarTurno from './paginas/sacarTurno/sacarTurno.jsx';
 import MisTurnos from './paginas/misTurnos/misTurnos.jsx';
 import MiAgenda from './paginas/miAgenda/miAgenda.jsx';
+import HistoriaClinica from './paginas/historiaClinica/historiaClinica.jsx';
+import MiHistoria from './paginas/miHistoria/miHistoria.jsx';
 
 function App() {
   return (
@@ -54,6 +56,16 @@ function App() {
             path="/agenda"
             element={<RutaProtegida roles={['profesional']}><MiAgenda /></RutaProtegida>}
           />
+
+          <Route
+            path="/historias/:pacienteId"
+            element={<RutaProtegida roles={['profesional']}><HistoriaClinica /></RutaProtegida>}
+          />
+          <Route
+            path="/mi-historia"
+            element={<RutaProtegida roles={['paciente']}><MiHistoria /></RutaProtegida>}
+          />
+
 
 
 

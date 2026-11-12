@@ -22,6 +22,9 @@ function Encabezado() {
             {tieneRol(usuario, 'paciente') && <Link to="/mis-datos">Mis datos</Link>}
             {tieneRol(usuario, 'paciente') && <Link to="/turnos/nuevo">Sacar turno</Link>}
             {tieneRol(usuario, 'paciente') && <Link to="/turnos/mios">Mis turnos</Link>}
+
+            {tieneRol(usuario, 'paciente') && <Link to="/mi-historia">Mi historia</Link>}
+
             {tieneRol(usuario, 'recepcion', 'admin') && <Link to="/pacientes">Pacientes</Link>}
             {tieneRol(usuario, 'recepcion', 'admin', 'profesional') && (
               <Link to="/pacientes/nuevo">Nuevo paciente</Link>

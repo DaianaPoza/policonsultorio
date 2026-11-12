@@ -28,3 +28,6 @@
 .turno-agenda__estado--ausente { color: #8a5a00; }
 .turno-agenda__acciones { display: flex; gap: 0.5rem; }
 .turno-agenda__ausente { background: #8a5a00; }
+
+
+.turno-agenda__historia { font-weight: bold; }
