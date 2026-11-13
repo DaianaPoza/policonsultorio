@@ -187,6 +187,105 @@ async function main() {
   }
 
 
+  // 7. Cursos de ejemplo (contenido ficticio y educativo)
+  const carlaProfesional = await prisma.profesional.findFirst({
+    where: { usuario: { email: 'carla@policonsultorio.test' } },
+  });
+
+  async function crearCursoSiNoExiste(datos) {
+    const existente = await prisma.curso.findFirst({ where: { titulo: datos.titulo } });
+    if (existente) return existente;
+    return prisma.curso.create({ data: datos });
+  }
+
+  await crearCursoSiNoExiste({
+    titulo: 'Escuela de espalda',
+    descripcion: 'Aprendé a cuidar tu columna con información y ejercicios simples.',
+    precio: 15000,
+    estado: 'publicado',
+    profesionales: { create: [{ profesionalId: bruno.id }] },
+    modulos: {
+      create: [
+        {
+          titulo: 'Conocer tu columna',
+          orden: 1,
+          clases: {
+            create: [
+              {
+                titulo: 'La columna vertebral',
+                orden: 1,
+                contenido: 'La columna tiene tres curvas naturales: cervical, dorsal y lumbar. Mantenerlas ayuda a repartir las cargas.',
+                videoUrl: 'https://www.example.com/video-columna',
+                actividades: { create: [{ consigna: 'Describí con tus palabras las tres curvas de la columna.' }] },
+              },
+              {
+                titulo: 'Postura al sentarse',
+                orden: 2,
+                contenido: 'Apoyá la espalda en el respaldo, los pies en el piso y la pantalla a la altura de los ojos.',
+              },
+            ],
+          },
+        },
+        {
+          titulo: 'Ejercicios',
+          orden: 2,
+          clases: {
+            create: [
+              {
+                titulo: 'Rutina de movilidad',
+                orden: 1,
+                contenido: 'Tres ejercicios suaves de movilidad para hacer cada mañana, sin dolor.',
+                actividades: { create: [{ consigna: 'Contá qué ejercicios hiciste esta semana y cómo te sentiste.' }] },
+              },
+            ],
+          },
+        },
+      ],
+    },
+  });
+
+  await crearCursoSiNoExiste({
+    titulo: 'Alimentación saludable',
+    descripcion: 'Conceptos básicos para armar un plato equilibrado.',
+    precio: 10000,
+    estado: 'publicado',
+    profesionales: { create: [{ profesionalId: carlaProfesional.id }] },
+    modulos: {
+      create: [
+        {
+          titulo: 'El plato equilibrado',
+          orden: 1,
+          clases: {
+            create: [
+              {
+                titulo: 'Grupos de alimentos',
+                orden: 1,
+                contenido: 'Verduras, proteínas, cereales y frutas: cuánto de cada uno.',
+                actividades: { create: [{ consigna: 'Describí un almuerzo típico tuyo.' }] },
+              },
+            ],
+          },
+        },
+      ],
+    },
+  });
+
+  // Un curso en BORRADOR: ningún paciente debería poder verlo
+  await crearCursoSiNoExiste({
+    titulo: 'Curso en preparación',
+    descripcion: 'Todavía no está publicado.',
+    precio: 8000,
+    estado: 'borrador',
+    profesionales: { create: [{ profesionalId: bruno.id }] },
+  });
+
+
+
+
+
+
+
+
   console.log(`Datos ficticios cargados: ${roles.length} roles y ${usuarios.length} usuarios.`);
   console.log(`Contraseña de prueba para todos: ${CLAVE_DE_PRUEBA}`);
 }

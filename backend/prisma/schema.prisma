@@ -33,6 +33,9 @@ model Usuario {
 
  datosCargados    DatoRelevante[]
   auditorias       Auditoria[]
+
+  inscripcionesCreadas Inscripcion[] @relation("InscripcionesCreadas")
+  pagosRegistrados     Pago[]        @relation("PagosRegistrados")
   @@map("usuarios")
 }
 
@@ -129,6 +132,10 @@ model Paciente {
   turnos    Turno[]
     historia  HistoriaClinica?
 
+    inscripciones Inscripcion[]
+  entregas      Entrega[]
+  progresos     ProgresoClase[]
+
   @@map("pacientes")
 }
 
@@ -154,6 +161,7 @@ model Profesional {
   disponibilidades Disponibilidad[]
     turnos           Turno[]
       registros        RegistroClinico[]
+      cursos           CursoProfesional[]
 
   @@map("profesionales")
 }
@@ -328,4 +336,149 @@ model Auditoria {
 
   @@index([pacienteId])
   @@map("auditoria")
+}
+
+
+
+// ===================== CURSOS =====================
+
+enum EstadoPublicacion {
+  borrador
+  publicado
+  archivado
+
+  @@map("estado_publicacion")
+}
+
+model Curso {
+  id            String             @id @default(uuid())
+  titulo        String
+  descripcion   String
+  precio        Int                // pesos enteros: para dinero nunca usar números con decimales "float"
+  estado        EstadoPublicacion  @default(borrador)
+  creadoEn      DateTime           @default(now()) @map("creado_en")
+  profesionales CursoProfesional[]
+  modulos       Modulo[]
+  inscripciones Inscripcion[]
+
+  @@map("cursos")
+}
+
+// Muchos a muchos: profesionales responsables de cada curso
+model CursoProfesional {
+  cursoId       String      @map("curso_id")
+  profesionalId String      @map("profesional_id")
+  curso         Curso       @relation(fields: [cursoId], references: [id], onDelete: Cascade)
+  profesional   Profesional @relation(fields: [profesionalId], references: [id], onDelete: Cascade)
+
+  @@id([cursoId, profesionalId])
+  @@map("curso_profesionales")
+}
+
+model Modulo {
+  id      String  @id @default(uuid())
+  cursoId String  @map("curso_id")
+  titulo  String
+  orden   Int
+  curso   Curso   @relation(fields: [cursoId], references: [id], onDelete: Cascade)
+  clases  Clase[]
+
+  @@map("modulos")
+}
+
+model Clase {
+  id          String          @id @default(uuid())
+  moduloId    String          @map("modulo_id")
+  titulo      String
+  contenido   String
+  videoUrl    String?         @map("video_url")
+  orden       Int
+  modulo      Modulo          @relation(fields: [moduloId], references: [id], onDelete: Cascade)
+  actividades Actividad[]
+  progresos   ProgresoClase[]
+
+  @@map("clases")
+}
+
+model Actividad {
+  id          String    @id @default(uuid())
+  claseId     String    @map("clase_id")
+  consigna    String
+  fechaLimite DateTime? @map("fecha_limite")
+  creadoEn    DateTime  @default(now()) @map("creado_en")
+  clase       Clase     @relation(fields: [claseId], references: [id], onDelete: Cascade)
+  entregas    Entrega[]
+
+  @@map("actividades")
+}
+
+enum EstadoInscripcion {
+  pendiente_pago
+  activa
+  cancelada
+
+  @@map("estado_inscripcion")
+}
+
+model Inscripcion {
+  id          String            @id @default(uuid())
+  cursoId     String            @map("curso_id")
+  pacienteId  String            @map("paciente_id")
+  estado      EstadoInscripcion @default(pendiente_pago)
+  creadoPorId String            @map("creado_por_id")
+  creadoEn    DateTime          @default(now()) @map("creado_en")
+  curso       Curso             @relation(fields: [cursoId], references: [id])
+  paciente    Paciente          @relation(fields: [pacienteId], references: [id])
+  creadoPor   Usuario           @relation("InscripcionesCreadas", fields: [creadoPorId], references: [id])
+  pagos       Pago[]
+
+  @@unique([cursoId, pacienteId])
+  @@map("inscripciones")
+}
+
+enum MedioPago {
+  efectivo
+  transferencia
+  tarjeta
+
+  @@map("medio_pago")
+}
+
+model Pago {
+  id              String      @id @default(uuid())
+  inscripcionId   String      @map("inscripcion_id")
+  monto           Int
+  medio           MedioPago
+  registradoPorId String      @map("registrado_por_id")
+  creadoEn        DateTime    @default(now()) @map("creado_en")
+  inscripcion     Inscripcion @relation(fields: [inscripcionId], references: [id])
+  registradoPor   Usuario     @relation("PagosRegistrados", fields: [registradoPorId], references: [id])
+
+  @@map("pagos")
+}
+
+model Entrega {
+  id            String    @id @default(uuid())
+  actividadId   String    @map("actividad_id")
+  pacienteId    String    @map("paciente_id")
+  respuesta     String
+  entregadaEn   DateTime  @default(now()) @map("entregada_en")
+  actualizadaEn DateTime  @updatedAt @map("actualizada_en")
+  actividad     Actividad @relation(fields: [actividadId], references: [id])
+  paciente      Paciente  @relation(fields: [pacienteId], references: [id])
+
+  @@unique([actividadId, pacienteId])
+  @@map("entregas")
+}
+
+// Qué clases completó cada paciente (estado de avance básico)
+model ProgresoClase {
+  pacienteId   String   @map("paciente_id")
+  claseId      String   @map("clase_id")
+  completadaEn DateTime @default(now()) @map("completada_en")
+  paciente     Paciente @relation(fields: [pacienteId], references: [id])
+  clase        Clase    @relation(fields: [claseId], references: [id], onDelete: Cascade)
+
+  @@id([pacienteId, claseId])
+  @@map("progreso_clases")
 }

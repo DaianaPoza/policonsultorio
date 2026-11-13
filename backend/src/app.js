@@ -10,7 +10,7 @@ import rutasTurnos from './rutas/turnos.js';
 import rutasAgenda from './rutas/agenda.js';
 import rutasHistorias from './rutas/historias.js';
 import rutasAuditoria from './rutas/auditoria.js';
-
+import rutasCursos from './rutas/cursos.js';
 const app = express();
 
 // Better Auth atiende todo lo que empiece con /api/auth/
@@ -30,7 +30,7 @@ app.use('/api/turnos', rutasTurnos);
 app.use('/api/agenda', rutasAgenda);
 app.use('/api/historias', rutasHistorias);
 app.use('/api/auditoria', rutasAuditoria);
-
+app.use('/api/cursos', rutasCursos);
 
 // Si ninguna ruta coincidió: 404
 app.use((req, res) => {
