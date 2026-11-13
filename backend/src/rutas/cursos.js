@@ -15,8 +15,26 @@ function responderErrorValidacion(res, resultado) {
   });
 }
 
+// Qué datos de una devolución devolvemos, y con qué forma
+const seleccionDevolucion = {
+  comentario: true,
+  resultado: true,
+  actualizadaEn: true,
+  profesional: { select: { usuario: { select: { nombre: true } } } },
+};
+
+function darFormaDevolucion(d) {
+  if (!d) return null;
+  return {
+    comentario: d.comentario,
+    resultado: d.resultado,
+    actualizadaEn: d.actualizadaEn,
+    profesional: d.profesional.usuario.nombre,
+  };
+}
+
 // =============================================================
-// CATÁLOGO Y "MIS CURSOS"
+// CATÁLOGO, "MIS CURSOS" Y "ASIGNADOS"
 // =============================================================
 
 // GET /api/cursos → cursos publicados (cualquier usuario con sesión)
@@ -66,7 +84,6 @@ router.get('/mios', requiereRol('paciente'), async (req, res) => {
   res.json(resultado);
 });
 
-
 // GET /api/cursos/asignados → cursos de los que soy responsable (profesional)
 router.get('/asignados', requiereRol('profesional'), async (req, res) => {
   const cursos = await prisma.curso.findMany({
@@ -77,14 +94,11 @@ router.get('/asignados', requiereRol('profesional'), async (req, res) => {
   res.json(cursos.map((c) => ({ id: c.id, titulo: c.titulo, estado: c.estado, inscriptos: c._count.inscripciones })));
 });
 
-
-
-
 // =============================================================
-// CLASES, ACTIVIDADES Y ENTREGAS (rutas específicas, antes de "/:cursoId")
+// CLASES, ACTIVIDADES, ENTREGAS Y DEVOLUCIONES (antes de "/:cursoId")
 // =============================================================
 
-// GET /api/cursos/clases/:claseId → contenido de una clase
+// GET /api/cursos/clases/:claseId → contenido de una clase (con mi entrega y su devolución)
 router.get('/clases/:claseId', async (req, res) => {
   const clase = await prisma.clase.findUnique({
     where: { id: req.params.claseId },
@@ -109,7 +123,14 @@ router.get('/clases/:claseId', async (req, res) => {
     const [misEntregas, progreso] = await Promise.all([
       prisma.entrega.findMany({
         where: { pacienteId: acceso.pacienteId, actividadId: { in: clase.actividades.map((a) => a.id) } },
-        select: { id: true, actividadId: true, respuesta: true, entregadaEn: true, actualizadaEn: true },
+        select: {
+          id: true,
+          actividadId: true,
+          respuesta: true,
+          entregadaEn: true,
+          actualizadaEn: true,
+          devolucion: { select: seleccionDevolucion },
+        },
       }),
       prisma.progresoClase.findUnique({
         where: { pacienteId_claseId: { pacienteId: acceso.pacienteId, claseId: clase.id } },
@@ -127,10 +148,13 @@ router.get('/clases/:claseId', async (req, res) => {
     curso: { id: clase.modulo.cursoId, titulo: clase.modulo.curso.titulo },
     modulo: clase.modulo.titulo,
     completada,
-    actividades: clase.actividades.map((a) => ({
-      ...a,
-      miEntrega: entregas.find((e) => e.actividadId === a.id) ?? null,
-    })),
+    actividades: clase.actividades.map((a) => {
+      const entrega = entregas.find((e) => e.actividadId === a.id);
+      return {
+        ...a,
+        miEntrega: entrega ? { ...entrega, devolucion: darFormaDevolucion(entrega.devolucion) } : null,
+      };
+    }),
   });
 });
 
@@ -177,21 +201,69 @@ router.post('/actividades/:actividadId/entregas', requiereRol('paciente'), async
     return res.status(409).json({ error: 'La fecha límite de esta actividad ya pasó' });
   }
 
-  // Una entrega por actividad y paciente: si ya existía, se reemplaza la respuesta
-  const entrega = await prisma.entrega.upsert({
-    where: { actividadId_pacienteId: { actividadId: actividad.id, pacienteId: acceso.pacienteId } },
-    update: { respuesta: resultado.data.respuesta },
-    create: { actividadId: actividad.id, pacienteId: acceso.pacienteId, respuesta: resultado.data.respuesta },
-    select: { id: true, actividadId: true, respuesta: true, entregadaEn: true, actualizadaEn: true },
+  // Si la entrega ya fue APROBADA, queda cerrada
+  const clave = { actividadId: actividad.id, pacienteId: acceso.pacienteId };
+  const existente = await prisma.entrega.findUnique({
+    where: { actividadId_pacienteId: clave },
+    select: { devolucion: { select: { resultado: true } } },
   });
-  res.status(201).json(entrega);
+  if (existente?.devolucion?.resultado === 'aprobada') {
+    return res.status(409).json({ error: 'Tu entrega ya fue aprobada y no se puede modificar' });
+  }
+
+  const entrega = await prisma.entrega.upsert({
+    where: { actividadId_pacienteId: clave },
+    update: { respuesta: resultado.data.respuesta },
+    create: { ...clave, respuesta: resultado.data.respuesta },
+    select: {
+      id: true,
+      actividadId: true,
+      respuesta: true,
+      entregadaEn: true,
+      actualizadaEn: true,
+      devolucion: { select: seleccionDevolucion },
+    },
+  });
+  res.status(201).json({ ...entrega, devolucion: darFormaDevolucion(entrega.devolucion) });
+});
+
+// PUT /api/cursos/entregas/:entregaId/devolucion  { comentario, resultado } → corregir (profesional asignado)
+const esquemaDevolucion = z.object({
+  comentario: z.string().trim().min(3, 'El comentario es demasiado corto').max(5000),
+  resultado: z.enum(['aprobada', 'rehacer'], 'Resultado inválido: aprobada o rehacer'),
+});
+
+router.put('/entregas/:entregaId/devolucion', requiereRol('profesional'), async (req, res) => {
+  const datos = esquemaDevolucion.safeParse(req.body);
+  if (!datos.success) return responderErrorValidacion(res, datos);
+
+  const entrega = await prisma.entrega.findUnique({
+    where: { id: req.params.entregaId },
+    select: { id: true, actividad: { select: { clase: { select: { modulo: { select: { cursoId: true } } } } } } },
+  });
+  if (!entrega) return res.status(404).json({ error: 'Entrega no encontrada' });
+
+  // Solo un profesional ASIGNADO al curso de esa entrega puede corregirla
+  if (!(await esProfesionalDelCurso(req.usuario.id, entrega.actividad.clase.modulo.cursoId))) {
+    return res.status(403).json({ error: 'No estás asignado/a al curso de esta entrega' });
+  }
+
+  const ficha = await prisma.profesional.findUnique({ where: { usuarioId: req.usuario.id }, select: { id: true } });
+
+  // Una devolución por entrega: si ya existe, se actualiza (y queda registrado quién la escribió último)
+  const devolucion = await prisma.devolucion.upsert({
+    where: { entregaId: entrega.id },
+    update: { ...datos.data, profesionalId: ficha.id },
+    create: { ...datos.data, entregaId: entrega.id, profesionalId: ficha.id },
+    select: seleccionDevolucion,
+  });
+  res.json(darFormaDevolucion(devolucion));
 });
 
 // =============================================================
 // PAGOS (recepción y admin)
 // =============================================================
 
-// POST /api/cursos/inscripciones/:inscripcionId/pagos  { monto, medio }
 const esquemaPago = z.object({
   monto: z.coerce.number().int('El monto debe ser un número entero de pesos').positive('El monto debe ser mayor a cero'),
   medio: z.enum(['efectivo', 'transferencia', 'tarjeta'], 'Medio de pago inválido'),
@@ -203,7 +275,6 @@ router.post('/inscripciones/:inscripcionId/pagos', requiereRol('recepcion', 'adm
   const { monto, medio } = datos.data;
   const inscripcionId = req.params.inscripcionId;
 
-  // Transacción: registrar el pago, sumar lo pagado y, si alcanza el precio, activar. Todo junto.
   const resultado = await prisma.$transaction(async (tx) => {
     const inscripcion = await tx.inscripcion.findUnique({
       where: { id: inscripcionId },
@@ -277,7 +348,7 @@ router.get('/:cursoId', async (req, res) => {
   });
 });
 
-// GET /api/cursos/:cursoId/entregas → entregas del curso (solo profesionales asignados)
+// GET /api/cursos/:cursoId/entregas → entregas del curso con su devolución (profesionales asignados)
 router.get('/:cursoId/entregas', requiereRol('profesional'), async (req, res) => {
   if (!(await esProfesionalDelCurso(req.usuario.id, req.params.cursoId))) {
     return res.status(403).json({ error: 'No estás asignado/a a este curso' });
@@ -292,8 +363,9 @@ router.get('/:cursoId/entregas', requiereRol('profesional'), async (req, res) =>
       actualizadaEn: true,
       paciente: { select: { usuario: { select: { nombre: true } } } },
       actividad: { select: { consigna: true, clase: { select: { titulo: true } } } },
+      devolucion: { select: seleccionDevolucion },
     },
-    orderBy: { entregadaEn: 'desc' },
+    orderBy: { actualizadaEn: 'desc' },
   });
 
   res.json(
@@ -305,6 +377,7 @@ router.get('/:cursoId/entregas', requiereRol('profesional'), async (req, res) =>
       respuesta: e.respuesta,
       entregadaEn: e.entregadaEn,
       actualizadaEn: e.actualizadaEn,
+      devolucion: darFormaDevolucion(e.devolucion),
     }))
   );
 });

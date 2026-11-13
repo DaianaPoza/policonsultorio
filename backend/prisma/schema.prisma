@@ -162,6 +162,7 @@ model Profesional {
     turnos           Turno[]
       registros        RegistroClinico[]
       cursos           CursoProfesional[]
+      devoluciones     Devolucion[]
 
   @@map("profesionales")
 }
@@ -466,6 +467,9 @@ model Entrega {
   actualizadaEn DateTime  @updatedAt @map("actualizada_en")
   actividad     Actividad @relation(fields: [actividadId], references: [id])
   paciente      Paciente  @relation(fields: [pacienteId], references: [id])
+  devolucion    Devolucion?
+
+
 
   @@unique([actividadId, pacienteId])
   @@map("entregas")
@@ -481,4 +485,27 @@ model ProgresoClase {
 
   @@id([pacienteId, claseId])
   @@map("progreso_clases")
+}
+
+
+enum ResultadoDevolucion {
+  aprobada
+  rehacer
+
+  @@map("resultado_devolucion")
+}
+
+// Corrección del profesional sobre una entrega (una por entrega, se puede actualizar)
+model Devolucion {
+  id            String              @id @default(uuid())
+  entregaId     String              @unique @map("entrega_id")
+  profesionalId String              @map("profesional_id")
+  comentario    String
+  resultado     ResultadoDevolucion
+  creadaEn      DateTime            @default(now()) @map("creada_en")
+  actualizadaEn DateTime            @updatedAt @map("actualizada_en")
+  entrega       Entrega             @relation(fields: [entregaId], references: [id], onDelete: Cascade)
+  profesional   Profesional         @relation(fields: [profesionalId], references: [id])
+
+  @@map("devoluciones")
 }

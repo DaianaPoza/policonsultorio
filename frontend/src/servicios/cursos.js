@@ -49,3 +49,12 @@ export function registrarPago(inscripcionId, monto, medio) {
     body: JSON.stringify({ monto, medio }),
   });
 }
+
+
+
+export function guardarDevolucion(entregaId, comentario, resultado) {
+  return pedirApi(`/cursos/entregas/${codificar(entregaId)}/devolucion`, {
+    method: 'PUT',
+    body: JSON.stringify({ comentario, resultado }),
+  });
+}

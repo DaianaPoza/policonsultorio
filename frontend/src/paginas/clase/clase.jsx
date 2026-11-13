@@ -6,9 +6,15 @@ import { tieneRol } from '../../utilidades/roles.js';
 import { formatearFechaHora } from '../../utilidades/fechas.js';
 import './clase.css';
 
-// Formulario de una actividad: entregar o reemplazar la respuesta
+const NOMBRES_RESULTADO = { aprobada: 'Aprobada', rehacer: 'Para rehacer' };
+
+// Formulario de una actividad: entregar, ver la devolución y, si corresponde, volver a entregar
 function FormularioEntrega({ actividad, onEntregada }) {
-  const [respuesta, setRespuesta] = useState(actividad.miEntrega?.respuesta ?? '');
+  const entrega = actividad.miEntrega;
+  const devolucion = entrega?.devolucion;
+  const aprobada = devolucion?.resultado === 'aprobada';
+
+  const [respuesta, setRespuesta] = useState(entrega?.respuesta ?? '');
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState('');
   const [ok, setOk] = useState('');
@@ -19,9 +25,9 @@ function FormularioEntrega({ actividad, onEntregada }) {
     setError('');
     setOk('');
     try {
-      const entrega = await entregarActividad(actividad.id, respuesta);
-      setOk(actividad.miEntrega ? 'Respuesta actualizada.' : 'Actividad entregada.');
-      onEntregada(actividad.id, entrega);
+      const nueva = await entregarActividad(actividad.id, respuesta);
+      setOk(entrega ? 'Respuesta actualizada.' : 'Actividad entregada.');
+      onEntregada(actividad.id, nueva);
     } catch (err) {
       setError(err.detalles?.[0]?.mensaje || err.message);
     } finally {
@@ -30,17 +36,41 @@ function FormularioEntrega({ actividad, onEntregada }) {
   }
 
   return (
-    <form className="entrega" onSubmit={manejarEnvio} noValidate>
-      <textarea rows={4} value={respuesta} onChange={(e) => setRespuesta(e.target.value)} placeholder="Escribí tu respuesta" />
-      {actividad.miEntrega && (
-        <p className="entrega__info">Última entrega: {formatearFechaHora(actividad.miEntrega.actualizadaEn)} h</p>
+    <div className="entrega">
+      {devolucion && (
+        <div className={`entrega__devolucion entrega__devolucion--${devolucion.resultado}`}>
+          <p className="entrega__devolucion-titulo">
+            <strong>Devolución: {NOMBRES_RESULTADO[devolucion.resultado]}</strong> · {devolucion.profesional} ·{' '}
+            {formatearFechaHora(devolucion.actualizadaEn)} h
+          </p>
+          <p className="entrega__devolucion-texto">{devolucion.comentario}</p>
+        </div>
       )}
-      {error && <p className="entrega__error">{error}</p>}
-      {ok && <p className="entrega__ok">{ok}</p>}
-      <button type="submit" disabled={enviando}>
-        {enviando ? 'Enviando…' : actividad.miEntrega ? 'Actualizar respuesta' : 'Entregar'}
-      </button>
-    </form>
+
+      {aprobada ? (
+        <>
+          <p className="entrega__info">Tu respuesta (aprobada, ya no se puede modificar):</p>
+          <p className="entrega__respuesta-final">{entrega.respuesta}</p>
+        </>
+      ) : (
+        <form className="entrega__formulario" onSubmit={manejarEnvio} noValidate>
+          <textarea
+            rows={4}
+            value={respuesta}
+            onChange={(e) => setRespuesta(e.target.value)}
+            placeholder="Escribí tu respuesta"
+          />
+          {entrega && (
+            <p className="entrega__info">Última entrega: {formatearFechaHora(entrega.actualizadaEn)} h</p>
+          )}
+          {error && <p className="entrega__error">{error}</p>}
+          {ok && <p className="entrega__ok">{ok}</p>}
+          <button type="submit" disabled={enviando}>
+            {enviando ? 'Enviando…' : entrega ? 'Actualizar respuesta' : 'Entregar'}
+          </button>
+        </form>
+      )}
+    </div>
   );
 }
 
