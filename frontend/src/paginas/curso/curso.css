@@ -1,0 +1,7 @@
+.curso { max-width: 720px; }
+.curso__error { color: #c0392b; }
+.curso__estado { color: #8a5a00; font-size: 1rem; font-weight: normal; }
+.curso__modulos { padding-left: 1.25rem; }
+.curso__modulos h3 { margin-bottom: 0.25rem; }
+.curso__clases { padding-left: 1.25rem; display: flex; flex-direction: column; gap: 0.4rem; }
+.curso__completada { color: #2e8b57; font-weight: bold; }

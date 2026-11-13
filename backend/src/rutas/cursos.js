@@ -66,6 +66,20 @@ router.get('/mios', requiereRol('paciente'), async (req, res) => {
   res.json(resultado);
 });
 
+
+// GET /api/cursos/asignados → cursos de los que soy responsable (profesional)
+router.get('/asignados', requiereRol('profesional'), async (req, res) => {
+  const cursos = await prisma.curso.findMany({
+    where: { profesionales: { some: { profesional: { usuarioId: req.usuario.id } } } },
+    select: { id: true, titulo: true, estado: true, _count: { select: { inscripciones: true } } },
+    orderBy: { titulo: 'asc' },
+  });
+  res.json(cursos.map((c) => ({ id: c.id, titulo: c.titulo, estado: c.estado, inscriptos: c._count.inscripciones })));
+});
+
+
+
+
 // =============================================================
 // CLASES, ACTIVIDADES Y ENTREGAS (rutas específicas, antes de "/:cursoId")
 // =============================================================

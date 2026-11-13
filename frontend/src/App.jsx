@@ -12,6 +12,12 @@ import MisTurnos from './paginas/misTurnos/misTurnos.jsx';
 import MiAgenda from './paginas/miAgenda/miAgenda.jsx';
 import HistoriaClinica from './paginas/historiaClinica/historiaClinica.jsx';
 import MiHistoria from './paginas/miHistoria/miHistoria.jsx';
+import MisCursos from './paginas/misCursos/misCursos.jsx';
+import Curso from './paginas/curso/curso.jsx';
+import Clase from './paginas/clase/clase.jsx';
+import Inscripciones from './paginas/inscripciones/inscripciones.jsx';
+import CursosACargo from './paginas/cursosACargo/cursosACargo.jsx';
+import EntregasCurso from './paginas/entregasCurso/entregasCurso.jsx';
 
 function App() {
   return (
@@ -21,53 +27,34 @@ function App() {
         <Routes>
           <Route path="/" element={<Inicio />} />
           <Route path="/ingresar" element={<Ingresar />} />
-          <Route
-            path="/mi-panel"
-            element={<RutaProtegida><MiPanel /></RutaProtegida>}
-          />
-          <Route
-            path="/mis-datos"
-            element={<RutaProtegida roles={['paciente']}><MisDatos /></RutaProtegida>}
-          />
-          <Route
-            path="/pacientes"
-            element={<RutaProtegida roles={['recepcion', 'admin']}><Pacientes /></RutaProtegida>}
-          />
+          <Route path="/mi-panel" element={<RutaProtegida><MiPanel /></RutaProtegida>} />
+
+          {/* Paciente */}
+          <Route path="/mis-datos" element={<RutaProtegida roles={['paciente']}><MisDatos /></RutaProtegida>} />
+          <Route path="/turnos/nuevo" element={<RutaProtegida roles={['paciente']}><SacarTurno /></RutaProtegida>} />
+          <Route path="/turnos/mios" element={<RutaProtegida roles={['paciente']}><MisTurnos /></RutaProtegida>} />
+          <Route path="/mi-historia" element={<RutaProtegida roles={['paciente']}><MiHistoria /></RutaProtegida>} />
+          <Route path="/cursos" element={<RutaProtegida roles={['paciente']}><MisCursos /></RutaProtegida>} />
+
+          {/* Cursos y clases: el SERVIDOR decide según inscripción, pago o asignación */}
+          <Route path="/cursos/:cursoId" element={<RutaProtegida><Curso /></RutaProtegida>} />
+          <Route path="/clases/:claseId" element={<RutaProtegida><Clase /></RutaProtegida>} />
+
+          {/* Recepción y admin */}
+          <Route path="/pacientes" element={<RutaProtegida roles={['recepcion', 'admin']}><Pacientes /></RutaProtegida>} />
+          <Route path="/inscripciones" element={<RutaProtegida roles={['recepcion', 'admin']}><Inscripciones /></RutaProtegida>} />
+
+          {/* Personal */}
           <Route
             path="/pacientes/nuevo"
-            element={
-              <RutaProtegida roles={['recepcion', 'admin', 'profesional']}>
-                <NuevoPaciente />
-              </RutaProtegida>
-            }
-          />
-          <Route
-            path="/turnos/nuevo"
-            element={<RutaProtegida roles={['paciente']}><SacarTurno /></RutaProtegida>}
+            element={<RutaProtegida roles={['recepcion', 'admin', 'profesional']}><NuevoPaciente /></RutaProtegida>}
           />
 
-          <Route
-            path="/turnos/mios"
-            element={<RutaProtegida roles={['paciente']}><MisTurnos /></RutaProtegida>}
-          />
-
-
-          <Route
-            path="/agenda"
-            element={<RutaProtegida roles={['profesional']}><MiAgenda /></RutaProtegida>}
-          />
-
-          <Route
-            path="/historias/:pacienteId"
-            element={<RutaProtegida roles={['profesional']}><HistoriaClinica /></RutaProtegida>}
-          />
-          <Route
-            path="/mi-historia"
-            element={<RutaProtegida roles={['paciente']}><MiHistoria /></RutaProtegida>}
-          />
-
-
-
+          {/* Profesional */}
+          <Route path="/agenda" element={<RutaProtegida roles={['profesional']}><MiAgenda /></RutaProtegida>} />
+          <Route path="/historias/:pacienteId" element={<RutaProtegida roles={['profesional']}><HistoriaClinica /></RutaProtegida>} />
+          <Route path="/cursos-a-cargo" element={<RutaProtegida roles={['profesional']}><CursosACargo /></RutaProtegida>} />
+          <Route path="/cursos/:cursoId/entregas" element={<RutaProtegida roles={['profesional']}><EntregasCurso /></RutaProtegida>} />
 
           <Route path="*" element={<p>Página no encontrada.</p>} />
         </Routes>
