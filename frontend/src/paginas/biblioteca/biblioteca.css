@@ -1,0 +1,33 @@
+.biblioteca__intro { color: var(--color-texto-suave); margin-top: 0; }
+.biblioteca__aviso {
+  background: var(--color-primario-claro);
+  border: 1px solid var(--color-primario);
+  padding: 0.6rem 0.8rem;
+  border-radius: 6px;
+}
+.biblioteca__busqueda { display: flex; gap: 0.5rem; margin: 1rem 0 1.5rem; max-width: 520px; }
+.biblioteca__busqueda input { flex: 1; min-width: 0; }
+
+.biblioteca__grilla {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+}
+.biblioteca__tarjeta { display: flex; flex-direction: column; gap: 0.5rem; }
+.biblioteca__tarjeta p { margin: 0; }
+.biblioteca__titulo { font-size: 1.15rem; margin: 0; }
+.biblioteca__titulo a { text-decoration: none; }
+.biblioteca__autor { color: var(--color-texto-suave); font-size: 0.85rem; margin-top: auto !important; }
+.biblioteca__etiquetas { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+
+/* Etiquetas reutilizables */
+.etiqueta {
+  font-size: 0.75rem;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-primario);
+  color: var(--color-primario);
+}
+.etiqueta--privada { border-color: var(--color-alerta); color: var(--color-alerta); }

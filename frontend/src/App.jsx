@@ -18,6 +18,10 @@ import Clase from './paginas/clase/clase.jsx';
 import Inscripciones from './paginas/inscripciones/inscripciones.jsx';
 import CursosACargo from './paginas/cursosACargo/cursosACargo.jsx';
 import EntregasCurso from './paginas/entregasCurso/entregasCurso.jsx';
+import Biblioteca from './paginas/biblioteca/biblioteca.jsx';
+import Contenido from './paginas/contenido/contenido.jsx';
+import MisContenidos from './paginas/misContenidos/misContenidos.jsx';
+import EditorContenido from './paginas/editorContenido/editorContenido.jsx';
 
 function App() {
   return (
@@ -25,8 +29,12 @@ function App() {
       <Encabezado />
       <main className="contenedor">
         <Routes>
+          {/* Públicas */}
           <Route path="/" element={<Inicio />} />
           <Route path="/ingresar" element={<Ingresar />} />
+          <Route path="/biblioteca" element={<Biblioteca />} />
+          <Route path="/biblioteca/:id" element={<Contenido />} />
+
           <Route path="/mi-panel" element={<RutaProtegida><MiPanel /></RutaProtegida>} />
 
           {/* Paciente */}
@@ -55,6 +63,11 @@ function App() {
           <Route path="/historias/:pacienteId" element={<RutaProtegida roles={['profesional']}><HistoriaClinica /></RutaProtegida>} />
           <Route path="/cursos-a-cargo" element={<RutaProtegida roles={['profesional']}><CursosACargo /></RutaProtegida>} />
           <Route path="/cursos/:cursoId/entregas" element={<RutaProtegida roles={['profesional']}><EntregasCurso /></RutaProtegida>} />
+
+          {/* Gestión de contenidos: profesional (los suyos) y admin (todos) */}
+          <Route path="/contenidos" element={<RutaProtegida roles={['profesional', 'admin']}><MisContenidos /></RutaProtegida>} />
+          <Route path="/contenidos/nuevo" element={<RutaProtegida roles={['profesional']}><EditorContenido /></RutaProtegida>} />
+          <Route path="/contenidos/:id/editar" element={<RutaProtegida roles={['profesional', 'admin']}><EditorContenido /></RutaProtegida>} />
 
           <Route path="*" element={<p>Página no encontrada.</p>} />
         </Routes>

@@ -1,0 +1,12 @@
+.editor { max-width: 720px; }
+.editor__formulario { display: flex; flex-direction: column; gap: 1rem; }
+.editor__formulario > label { display: flex; flex-direction: column; gap: 0.25rem; font-weight: bold; }
+.editor__formulario input:not([type='radio']),
+.editor__formulario textarea { font-weight: normal; width: 100%; }
+.editor__formulario [aria-invalid='true'] { border-color: var(--color-error); }
+.editor__error { color: var(--color-error); font-weight: normal; font-size: 0.9rem; }
+.editor__opciones { border: 1px solid var(--color-borde); border-radius: var(--radio); padding: 0.75rem 1rem; }
+.editor__opciones legend { font-weight: bold; padding: 0 0.25rem; }
+.editor__opciones label { display: flex; align-items: center; gap: 0.4rem; margin: 0.25rem 0; }
+.editor__nota { color: var(--color-texto-suave); font-size: 0.9rem; margin: 0; }
+.editor__formulario button { align-self: flex-start; }

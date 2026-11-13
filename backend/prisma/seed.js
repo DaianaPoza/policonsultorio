@@ -280,7 +280,54 @@ async function main() {
   });
 
 
+  // 8. Biblioteca educativa (contenido ficticio)
+  const contenidosEjemplo = [
+    {
+      titulo: '¿Qué es la lumbalgia?',
+      resumen: 'Qué es el dolor lumbar, por qué aparece y cuándo consultar.',
+      cuerpo: 'La lumbalgia es el dolor en la parte baja de la espalda. En la mayoría de los casos mejora en pocas semanas con actividad física suave.\n\nConsultá si el dolor baja por la pierna, si aparece debilidad o si no mejora en 6 semanas.',
+      tipo: 'articulo',
+      visibilidad: 'publica',
+      estado: 'publicado',
+      publicadoEn: new Date(),
+      autorId: bruno.id,
+    },
+    {
+      titulo: 'Ejercicios después de un esguince de tobillo',
+      resumen: 'Una rutina progresiva para recuperar movilidad y fuerza.',
+      cuerpo: 'Primera semana: movimientos suaves del tobillo sin dolor.\nSegunda semana: apoyo progresivo y equilibrio.\n\nSi el dolor aumenta, suspendé y consultá.',
+      tipo: 'video',
+      videoUrl: 'https://www.example.com/video-esguince',
+      visibilidad: 'pacientes',
+      estado: 'publicado',
+      publicadoEn: new Date(),
+      autorId: bruno.id,
+    },
+    {
+      titulo: 'Guía de postura en el trabajo',
+      resumen: 'Borrador en preparación sobre ergonomía.',
+      cuerpo: 'Contenido todavía en preparación. Pendiente de revisión antes de publicar.',
+      tipo: 'articulo',
+      visibilidad: 'publica',
+      estado: 'borrador',
+      autorId: bruno.id,
+    },
+    {
+      titulo: 'Hábitos saludables para el día a día',
+      resumen: 'Pequeños cambios que suman: hidratación, descanso y movimiento.',
+      cuerpo: 'Tomá agua a lo largo del día, intentá dormir entre 7 y 8 horas y sumá al menos 30 minutos de caminata.',
+      tipo: 'articulo',
+      visibilidad: 'publica',
+      estado: 'publicado',
+      publicadoEn: new Date(),
+      autorId: carlaProfesional.id,
+    },
+  ];
 
+  for (const datos of contenidosEjemplo) {
+    const existente = await prisma.contenido.findFirst({ where: { titulo: datos.titulo } });
+    if (!existente) await prisma.contenido.create({ data: datos });
+  }
 
 
 

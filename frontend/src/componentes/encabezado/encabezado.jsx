@@ -46,8 +46,11 @@ function Encabezado() {
             >
               {abierto ? '✕' : '☰'}
             </button>
-          ) : (
-            <Link to="/ingresar" className="encabezado__ingresar">Ingresar</Link>
+                   ) : (
+            <div className="encabezado__visitante">
+              <Link to="/biblioteca">Biblioteca</Link>
+              <Link to="/ingresar" className="encabezado__ingresar">Ingresar</Link>
+            </div>
           )}
         </div>
 

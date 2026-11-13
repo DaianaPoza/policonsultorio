@@ -8,7 +8,6 @@ export const NOMBRES_ROL = {
   admin: 'Administración',
 };
 
-// Si alguien tiene varios roles, con cuál arranca
 export const PRIORIDAD_ROLES = ['profesional', 'recepcion', 'admin', 'paciente'];
 
 export const MENU_POR_ROL = {
@@ -16,12 +15,14 @@ export const MENU_POR_ROL = {
     { a: '/turnos/nuevo', texto: 'Sacar turno' },
     { a: '/turnos/mios', texto: 'Mis turnos' },
     { a: '/cursos', texto: 'Mis cursos' },
+    { a: '/biblioteca', texto: 'Biblioteca' },
     { a: '/mi-historia', texto: 'Mi historia' },
     { a: '/mis-datos', texto: 'Mis datos' },
   ],
   profesional: [
     { a: '/agenda', texto: 'Mi agenda' },
     { a: '/cursos-a-cargo', texto: 'Cursos a cargo' },
+    { a: '/contenidos', texto: 'Mis contenidos' },
     { a: '/pacientes/nuevo', texto: 'Nuevo paciente' },
   ],
   recepcion: [
@@ -31,8 +32,8 @@ export const MENU_POR_ROL = {
   ],
   admin: [
     { a: '/pacientes', texto: 'Pacientes' },
-    { a: '/pacientes/nuevo', texto: 'Nuevo paciente' },
     { a: '/inscripciones', texto: 'Inscripciones' },
+    { a: '/contenidos', texto: 'Contenidos' },
   ],
 };
 

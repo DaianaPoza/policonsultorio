@@ -1,0 +1,20 @@
+.contenido { max-width: 720px; }
+.contenido__datos { color: var(--color-texto-suave); margin-top: -0.5rem; }
+.contenido__resumen { font-size: 1.1rem; font-weight: 500; }
+.contenido__cuerpo { white-space: pre-wrap; line-height: 1.7; }
+.contenido__video {
+  display: inline-block;
+  padding: 0.6rem 1rem;
+  border-radius: 6px;
+  background: var(--color-primario);
+  color: #fff;
+  text-decoration: none;
+  font-weight: bold;
+}
+.contenido__vista-previa {
+  background: var(--color-alerta-claro);
+  border: 1px solid var(--color-alerta);
+  padding: 0.6rem 0.8rem;
+  border-radius: 6px;
+}
+.contenido__ingresar { font-weight: bold; }

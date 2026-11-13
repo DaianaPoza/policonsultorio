@@ -163,6 +163,7 @@ model Profesional {
       registros        RegistroClinico[]
       cursos           CursoProfesional[]
       devoluciones     Devolucion[]
+      contenidos       Contenido[]
 
   @@map("profesionales")
 }
@@ -508,4 +509,38 @@ model Devolucion {
   profesional   Profesional         @relation(fields: [profesionalId], references: [id])
 
   @@map("devoluciones")
+}
+
+// ===================== BIBLIOTECA EDUCATIVA =====================
+
+enum TipoContenido {
+  articulo
+  video
+
+  @@map("tipo_contenido")
+}
+
+enum VisibilidadContenido {
+  publica
+  pacientes
+
+  @@map("visibilidad_contenido")
+}
+
+model Contenido {
+  id            String               @id @default(uuid())
+  titulo        String
+  resumen       String
+  cuerpo        String
+  tipo          TipoContenido        @default(articulo)
+  videoUrl      String?              @map("video_url")
+  visibilidad   VisibilidadContenido @default(pacientes)
+  estado        EstadoPublicacion    @default(borrador)
+  autorId       String               @map("autor_id")
+  publicadoEn   DateTime?            @map("publicado_en")
+  creadoEn      DateTime             @default(now()) @map("creado_en")
+  actualizadoEn DateTime             @updatedAt @map("actualizado_en")
+  autor         Profesional          @relation(fields: [autorId], references: [id])
+
+  @@map("contenidos")
 }

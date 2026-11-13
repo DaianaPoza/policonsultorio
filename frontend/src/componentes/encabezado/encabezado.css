@@ -86,3 +86,5 @@
   .encabezado__enlaces a { padding: 0.4rem 0.6rem; }
   .encabezado__usuario { border-top: none; padding-top: 0; }
 }
+
+.encabezado__visitante { display: flex; align-items: center; gap: 1.25rem; }
