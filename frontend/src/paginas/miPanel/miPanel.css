@@ -1,8 +1,33 @@
-.mi-panel__roles { display: flex; gap: 0.5rem; list-style: none; padding: 0; }
-.mi-panel__roles li {
-  background: #e8f0f8;
-  border: 1px solid #1f4e79;
-  border-radius: 999px;
-  padding: 0.2rem 0.75rem;
+.panel__saludo { margin-bottom: 0.25rem; }
+.panel__subtitulo { color: var(--color-texto-suave); margin-top: 0; }
+
+/* auto-fit + minmax: tantas columnas como entren, cada una de 260px como mínimo.
+   En celular queda 1 columna; en escritorio, 3. Sin media queries. */
+.panel__grilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+  margin-top: 1.5rem;
 }
-.mi-panel__nota { color: #555; font-size: 0.9rem; }
+
+.panel__tarjeta { display: flex; flex-direction: column; gap: 0.5rem; }
+.panel__tarjeta h3 { margin: 0; font-size: 1.05rem; color: var(--color-texto-suave); }
+.panel__tarjeta p { margin: 0; }
+.panel__tarjeta > a:last-child { margin-top: auto; font-weight: bold; }
+
+.panel__numero { font-size: 2.25rem; font-weight: bold; color: var(--color-primario); line-height: 1; }
+.panel__destacado { font-size: 1.15rem; font-weight: bold; color: var(--color-primario); }
+
+.panel__curso { display: flex; flex-direction: column; }
+.panel__lista { margin: 0; padding-left: 1.1rem; }
+
+.panel__accesos { display: flex; flex-direction: column; gap: 0.5rem; }
+.panel__accesos a {
+  display: block;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--color-borde);
+  border-radius: 6px;
+  text-decoration: none;
+  font-weight: bold;
+}
+.panel__accesos a:hover { background: var(--color-primario-claro); }

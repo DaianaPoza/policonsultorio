@@ -5,12 +5,13 @@ import {
   ingresar as ingresarApi,
   salir as salirApi,
 } from '../../servicios/auth.js';
+import { rolPorDefecto } from '../../utilidades/menu.js';
 
 function ProveedorSesion({ children }) {
-  const [usuario, setUsuario] = useState(null); // null = sin sesión
-  const [cargando, setCargando] = useState(true); // true mientras preguntamos al servidor
+  const [usuario, setUsuario] = useState(null);
+  const [cargando, setCargando] = useState(true);
+  const [rolElegido, setRolElegido] = useState(null);
 
-  // Al abrir la app: ¿hay una sesión activa (cookie válida)?
   useEffect(() => {
     obtenerUsuarioActual()
       .then(setUsuario)
@@ -19,18 +20,26 @@ function ProveedorSesion({ children }) {
   }, []);
 
   async function ingresar(email, password) {
-    await ingresarApi(email, password); // Better Auth crea la sesión y envía la cookie
-    const datos = await obtenerUsuarioActual(); // pedimos nombre y ROLES a nuestra API
+    await ingresarApi(email, password);
+    const datos = await obtenerUsuarioActual();
+    setRolElegido(null);
     setUsuario(datos);
   }
 
   async function salir() {
-    await salirApi(); // el servidor borra la sesión
+    await salirApi();
     setUsuario(null);
+    setRolElegido(null);
   }
 
+  // Desde qué rol está usando la app (solo NAVEGACIÓN; no da ni quita permisos).
+  // Se calcula: si eligió un rol que realmente tiene, ese; si no, el de mayor prioridad.
+  const rolActivo = usuario?.roles.includes(rolElegido) ? rolElegido : rolPorDefecto(usuario);
+
   return (
-    <SesionContexto.Provider value={{ usuario, cargando, ingresar, salir }}>
+    <SesionContexto.Provider
+      value={{ usuario, cargando, ingresar, salir, rolActivo, setRolActivo: setRolElegido }}
+    >
       {children}
     </SesionContexto.Provider>
   );

@@ -1,35 +1,120 @@
-* { box-sizing: border-box; }
+/* =========================================================
+   VARIABLES: el "sistema de diseño" de toda la aplicación.
+   Para cambiar un color en todo el sitio, se cambia acá.
+   ========================================================= */
+:root {
+  --color-primario: #1f4e79;
+  --color-primario-claro: #e8f0f8;
+  --color-exito: #2e8b57;
+  --color-exito-claro: #e8f6ec;
+  --color-alerta: #8a5a00;
+  --color-alerta-claro: #fff8e1;
+  --color-error: #c0392b;
+  --color-error-claro: #fdeaea;
+  --color-texto: #222;
+  --color-texto-suave: #555;
+  --color-borde: #ddd;
+  --color-fondo: #f6f7f9;
+  --color-superficie: #fff;
+  --color-foco: #f0a500;
+
+  --radio: 8px;
+  --sombra: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --espacio: 1rem;
+  --ancho-maximo: 1100px;
+  --fuente: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* ===================== Base ===================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
-  color: #222;
-  background: #fafafa;
+  font-family: var(--fuente);
+  color: var(--color-texto);
+  background: var(--color-fondo);
+  line-height: 1.5;
 }
+
+h1, h2, h3, h4 { line-height: 1.25; }
+/* clamp(mínimo, ideal, máximo): el título se adapta al ancho de la pantalla */
+h1 { font-size: clamp(1.6rem, 4vw, 2.2rem); }
+h2 { font-size: clamp(1.35rem, 3.2vw, 1.75rem); }
+
+a { color: var(--color-primario); }
+img { max-width: 100%; height: auto; }
+
 .contenedor {
-  max-width: 900px;
+  max-width: var(--ancho-maximo);
   margin: 0 auto;
-  padding: 1.5rem 1rem;
+  padding: 1.5rem 1rem 3rem;
 }
-.aviso { color: #8a5a00; font-size: 0.9rem; }
 
-
-
-
-
-
-input {
-  padding: 0.5rem;
-  font-size: 1rem;
+/* ===================== Formularios ===================== */
+input,
+select,
+textarea {
+  font: inherit;
+  max-width: 100%;
+  padding: 0.55rem 0.65rem;
   border: 1px solid #bbb;
   border-radius: 6px;
+  background: #fff;
+  color: inherit;
 }
+textarea { width: 100%; resize: vertical; }
+
 button {
-  padding: 0.5rem 1rem;
-  font-size: 1rem;
+  font: inherit;
+  padding: 0.55rem 1rem;
   border: none;
   border-radius: 6px;
-  background: #2e8b57;
+  background: var(--color-exito);
   color: #fff;
   cursor: pointer;
+  min-height: 44px; /* tamaño mínimo cómodo para tocar con el dedo */
 }
-button:disabled { opacity: 0.6; cursor: wait; }
+button:hover:not(:disabled) { filter: brightness(0.95); }
+button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* Contorno visible al navegar con teclado (accesibilidad) */
+:focus-visible {
+  outline: 3px solid var(--color-foco);
+  outline-offset: 2px;
+}
+
+/* ===================== Clases reutilizables ===================== */
+.boton-secundario { background: #6b7280; }
+.boton-peligro { background: var(--color-error); }
+
+.tarjeta {
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  padding: var(--espacio);
+  box-shadow: var(--sombra);
+}
+
+.aviso { color: var(--color-alerta); font-size: 0.9rem; }
+
+.mensaje-ok {
+  background: var(--color-exito-claro);
+  border: 1px solid var(--color-exito);
+  padding: 0.6rem 0.8rem;
+  border-radius: 6px;
+}
+.mensaje-error {
+  background: var(--color-error-claro);
+  border: 1px solid var(--color-error);
+  padding: 0.6rem 0.8rem;
+  border-radius: 6px;
+}
+
+/* Si la persona pidió menos animaciones en su sistema, las respetamos */
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
