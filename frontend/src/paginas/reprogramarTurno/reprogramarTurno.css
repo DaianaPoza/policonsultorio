@@ -1,0 +1,10 @@
+.reprogramar { max-width: 760px; display: flex; flex-direction: column; gap: 0.75rem; }
+.reprogramar h2, .reprogramar h3 { margin: 0.5rem 0 0; }
+.reprogramar__volver {
+  align-self: flex-start; background: transparent; color: var(--color-primario);
+  padding: 0.25rem 0; font-weight: bold;
+}
+.reprogramar__actual p { margin: 0; }
+.reprogramar__etiqueta { font-size: 0.85rem; color: var(--color-texto-suave); margin-bottom: 0.35rem !important; }
+.reprogramar__resumen { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; }
+.reprogramar__resumen p { margin: 0; }

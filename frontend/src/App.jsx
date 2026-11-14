@@ -25,7 +25,8 @@ import EditorContenido from './paginas/editorContenido/editorContenido.jsx';
 import GestionCursos from './paginas/gestionCursos/gestionCursos.jsx';
 import EditorCurso from './paginas/editorCurso/editorCurso.jsx';
 import EditorClase from './paginas/editorClase/editorClase.jsx';
-
+import FichaPaciente from './paginas/fichaPaciente/fichaPaciente.jsx';
+import ReprogramarTurno from './paginas/reprogramarTurno/reprogramarTurno.jsx';
 
 
 function App() {
@@ -53,10 +54,18 @@ function App() {
           <Route path="/cursos/:cursoId" element={<RutaProtegida><Curso /></RutaProtegida>} />
           <Route path="/clases/:claseId" element={<RutaProtegida><Clase /></RutaProtegida>} />
 
-          {/* Recepción y admin */}
+                   {/* Recepción y admin */}
           <Route path="/pacientes" element={<RutaProtegida roles={['recepcion', 'admin']}><Pacientes /></RutaProtegida>} />
+          <Route path="/pacientes/:pacienteId" element={<RutaProtegida roles={['recepcion', 'admin']}><FichaPaciente /></RutaProtegida>} />
+          <Route path="/pacientes/:pacienteId/turno-nuevo" element={<RutaProtegida roles={['recepcion', 'admin']}><SacarTurno /></RutaProtegida>} />
           <Route path="/inscripciones" element={<RutaProtegida roles={['recepcion', 'admin']}><Inscripciones /></RutaProtegida>} />
 
+          {/* Reprogramar: el dueño del turno, recepción o admin (el servidor verifica cuál) */}
+          <Route
+            path="/turnos/:turnoId/reprogramar"
+            element={<RutaProtegida roles={['paciente', 'recepcion', 'admin']}><ReprogramarTurno /></RutaProtegida>}
+          />
+          
           {/* Personal */}
           <Route
             path="/pacientes/nuevo"

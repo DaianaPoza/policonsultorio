@@ -287,4 +287,35 @@ router.patch('/:id/reprogramar', async (req, res) => {
   res.json({ ...darFormaTurno(nuevo), emailEstado, reemplazaA: turno.id });
 });
 
+
+// ---------------------------------------------------------------
+// GET /api/turnos/:id → un turno concreto (para la pantalla "Reprogramar")
+// Lo puede ver el dueño del turno, recepción o admin.
+// ---------------------------------------------------------------
+router.get('/:id', async (req, res) => {
+  const turno = await prisma.turno.findUnique({
+    where: { id: req.params.id },
+    select: {
+      ...seleccionTurno,
+      especialidadId: true,
+      paciente: { select: { id: true, usuarioId: true, usuario: { select: { nombre: true } } } },
+    },
+  });
+  if (!turno) return res.status(404).json({ error: 'Turno no encontrado' });
+
+  const esSuTurno = turno.paciente.usuarioId === req.usuario.id;
+  if (!esSuTurno && !esAdministrativo(req.usuario)) {
+    return res.status(403).json({ error: 'No tenés permiso para ver este turno' });
+  }
+
+  res.json({
+    ...darFormaTurno(turno),
+    especialidadId: turno.especialidadId,
+    paciente: { id: turno.paciente.id, nombre: turno.paciente.usuario.nombre },
+  });
+});
+
+
+
+
 export default router;

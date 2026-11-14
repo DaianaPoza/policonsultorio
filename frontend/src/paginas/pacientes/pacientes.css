@@ -5,3 +5,7 @@
 .pacientes__tabla td { text-align: left; padding: 0.5rem; border-bottom: 1px solid #ddd; }
 .pacientes__tabla th { background: #e8f0f8; }
 .pacientes__error { color: #c0392b; }
+
+/* Etapa 12B: encabezado con enlace y buscador */
+.pacientes__encabezado { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 1rem; }
+.pacientes__buscador { width: 100%; max-width: 360px; margin: 0.5rem 0 1rem; }

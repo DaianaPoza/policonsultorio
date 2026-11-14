@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useParams } from 'react-router';
 import { listarEspecialidades, listarProfesionales, obtenerHorarios } from '../../servicios/agenda.js';
 import { reservarTurno } from '../../servicios/turnos.js';
+import { obtenerPaciente } from '../../servicios/pacientes.js';
 import {
   fechaHoyArgentina,
   formatearFechaLarga,
@@ -16,9 +17,14 @@ import './sacarTurno.css';
 const DIAS_MAXIMOS_ANTICIPACION = 60; // el servidor aplica el mismo límite
 const CANTIDAD_FECHAS_A_MOSTRAR = 8;
 
+// La misma pantalla sirve para dos casos:
+//   · /turnos/nuevo                     → el paciente saca un turno para sí mismo
+//   · /pacientes/:pacienteId/turno-nuevo → recepción/admin saca un turno para ese paciente
 function SacarTurno() {
+  const { pacienteId } = useParams(); // undefined cuando lo usa el propio paciente
   const hoy = fechaHoyArgentina();
 
+  const [paciente, setPaciente] = useState(null);
   const [especialidades, setEspecialidades] = useState([]);
   const [profesionales, setProfesionales] = useState([]);
   const [especialidadId, setEspecialidadId] = useState('');
@@ -36,6 +42,14 @@ function SacarTurno() {
       .then(setEspecialidades)
       .catch((err) => setError(err.message));
   }, []);
+
+  // Si el turno es para otra persona, traemos su nombre para mostrarlo arriba
+  useEffect(() => {
+    if (!pacienteId) return;
+    obtenerPaciente(pacienteId)
+      .then(setPaciente)
+      .catch((err) => setError(err.message));
+  }, [pacienteId]);
 
   async function buscarHorarios(idProfesional, fechaElegida) {
     setHorarios(null);
@@ -95,6 +109,7 @@ function SacarTurno() {
     setError('');
     try {
       const turno = await reservarTurno({
+        pacienteId, // si es undefined, JSON.stringify lo omite y el servidor usa la sesión
         profesionalId,
         especialidadId: Number(especialidadId),
         inicio: elegido.inicio,
@@ -107,7 +122,7 @@ function SacarTurno() {
         await buscarHorarios(profesionalId, fecha);
         setError(`${err.message} La lista de horarios se actualizó.`);
       } else {
-        setError(err.message);
+        setError(err.detalles?.[0]?.mensaje || err.message);
       }
     } finally {
       setReservando(false);
@@ -123,7 +138,14 @@ function SacarTurno() {
 
   return (
     <section className="sacar-turno">
+      {pacienteId && <Link to={`/pacientes/${pacienteId}`}>← Volver a la ficha</Link>}
       <h2>Sacar turno</h2>
+
+      {pacienteId && (
+        <p className="aviso">
+          Turno para: <strong>{paciente ? `${paciente.usuario.nombre} (DNI ${paciente.dni})` : '…'}</strong>
+        </p>
+      )}
 
       <div className="sacar-turno__pasos">
         <label>
@@ -178,7 +200,7 @@ function SacarTurno() {
         </div>
       </div>
 
-           {reservaConfirmada && (
+      {reservaConfirmada && (
         <div className="sacar-turno__confirmado" role="status">
           <p>
             <strong>¡Turno reservado!</strong>
@@ -187,14 +209,19 @@ function SacarTurno() {
             {reservaConfirmada.especialidad})
           </p>
           {reservaConfirmada.emailEstado === 'enviado' ? (
-            <p>Te enviamos un correo de confirmación.</p>
+            <p>{pacienteId ? 'Se le envió un correo de confirmación al paciente.' : 'Te enviamos un correo de confirmación.'}</p>
           ) : (
             <p className="sacar-turno__aviso-correo">
-              Tu turno quedó reservado, pero no pudimos enviarte el correo de confirmación.
-              Podés consultarlo cuando quieras en "Mis turnos".
+              {pacienteId
+                ? 'El turno quedó reservado, pero no se pudo enviar el correo. Avisale al paciente por teléfono.'
+                : 'Tu turno quedó reservado, pero no pudimos enviarte el correo de confirmación. Podés consultarlo cuando quieras en "Mis turnos".'}
             </p>
           )}
-          <Link to="/turnos/mios">Ver mis turnos</Link>
+          {pacienteId ? (
+            <Link to={`/pacientes/${pacienteId}`}>Volver a la ficha del paciente</Link>
+          ) : (
+            <Link to="/turnos/mios">Ver mis turnos</Link>
+          )}
         </div>
       )}
 

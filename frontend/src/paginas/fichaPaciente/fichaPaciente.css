@@ -1,0 +1,31 @@
+.ficha-paciente { max-width: 760px; display: flex; flex-direction: column; gap: 0.75rem; }
+.ficha-paciente h3 { margin: 1rem 0 0; }
+
+.ficha-paciente__encabezado { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 1rem; }
+.ficha-paciente__encabezado h2 { margin: 0; }
+.ficha-paciente__sacar {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem;
+  border-radius: 8px; background: var(--color-primario); color: #fff; font-weight: bold; text-decoration: none;
+}
+
+.ficha-paciente__datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.75rem; margin: 0 0 1rem; }
+.ficha-paciente__datos dt { font-size: 0.8rem; color: var(--color-texto-suave); }
+.ficha-paciente__datos dd { margin: 0; font-weight: bold; overflow-wrap: anywhere; }
+
+.ficha-paciente__formulario { display: flex; flex-direction: column; gap: 0.75rem; }
+.ficha-paciente__formulario label { display: flex; flex-direction: column; gap: 0.25rem; font-weight: bold; }
+.ficha-paciente__formulario input { font-weight: normal; max-width: 360px; }
+.ficha-paciente__error-campo { color: #b3261e; font-weight: normal; font-size: 0.85rem; }
+.ficha-paciente__ayuda { margin: 0; font-size: 0.85rem; color: var(--color-texto-suave); }
+
+.ficha-paciente__botones { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+
+.ficha-paciente__turnos { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.ficha-paciente__turno {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 1rem;
+  padding: 0.75rem 1rem; background: #fff; border: 1px solid var(--color-borde); border-radius: 10px;
+}
+.ficha-paciente__turno--pasado { opacity: 0.8; }
+.ficha-paciente__estado { font-size: 0.85rem; padding: 0.15rem 0.6rem; border-radius: 999px; background: var(--color-fondo); }
+.ficha-paciente__estado--cancelado { color: #b3261e; }
+.ficha-paciente__estado--atendido { color: #2e7d4f; }

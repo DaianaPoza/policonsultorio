@@ -22,6 +22,9 @@ function TarjetaTurno({ turno, onCancelar, cancelando }) {
       <span className={`tarjeta-turno__estado tarjeta-turno__estado--${turno.estado}`}>
         {NOMBRES_ESTADO[turno.estado]}
       </span>
+
+      {onCancelar && <Link to={`/turnos/${turno.id}/reprogramar`}>Reprogramar</Link>}
+
       {onCancelar && (
         <button type="button" className="tarjeta-turno__cancelar" onClick={() => onCancelar(turno)} disabled={cancelando}>
           {cancelando ? 'Cancelando…' : 'Cancelar'}
