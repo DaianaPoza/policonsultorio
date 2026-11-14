@@ -22,6 +22,7 @@ export const MENU_POR_ROL = {
   profesional: [
     { a: '/agenda', texto: 'Mi agenda' },
     { a: '/cursos-a-cargo', texto: 'Cursos a cargo' },
+     { a: '/gestion-cursos', texto: 'Editar cursos' },
     { a: '/contenidos', texto: 'Mis contenidos' },
     { a: '/pacientes/nuevo', texto: 'Nuevo paciente' },
   ],
@@ -33,6 +34,7 @@ export const MENU_POR_ROL = {
   admin: [
     { a: '/pacientes', texto: 'Pacientes' },
     { a: '/inscripciones', texto: 'Inscripciones' },
+     { a: '/gestion-cursos', texto: 'Cursos' },
     { a: '/contenidos', texto: 'Contenidos' },
   ],
 };

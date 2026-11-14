@@ -12,7 +12,7 @@ import rutasHistorias from './rutas/historias.js';
 import rutasAuditoria from './rutas/auditoria.js';
 import rutasCursos from './rutas/cursos.js';
 import rutasBiblioteca from './rutas/biblioteca.js';
-
+import rutasEditorCursos from './rutas/editorCursos.js';
 
 
 
@@ -37,6 +37,8 @@ app.use('/api/historias', rutasHistorias);
 app.use('/api/auditoria', rutasAuditoria);
 app.use('/api/cursos', rutasCursos);
 app.use('/api/biblioteca', rutasBiblioteca);
+app.use('/api/editor-cursos', rutasEditorCursos);
+
 
 // Si ninguna ruta coincidió: 404
 app.use((req, res) => {

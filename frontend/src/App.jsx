@@ -22,6 +22,11 @@ import Biblioteca from './paginas/biblioteca/biblioteca.jsx';
 import Contenido from './paginas/contenido/contenido.jsx';
 import MisContenidos from './paginas/misContenidos/misContenidos.jsx';
 import EditorContenido from './paginas/editorContenido/editorContenido.jsx';
+import GestionCursos from './paginas/gestionCursos/gestionCursos.jsx';
+import EditorCurso from './paginas/editorCurso/editorCurso.jsx';
+import EditorClase from './paginas/editorClase/editorClase.jsx';
+
+
 
 function App() {
   return (
@@ -68,6 +73,18 @@ function App() {
           <Route path="/contenidos" element={<RutaProtegida roles={['profesional', 'admin']}><MisContenidos /></RutaProtegida>} />
           <Route path="/contenidos/nuevo" element={<RutaProtegida roles={['profesional']}><EditorContenido /></RutaProtegida>} />
           <Route path="/contenidos/:id/editar" element={<RutaProtegida roles={['profesional', 'admin']}><EditorContenido /></RutaProtegida>} />
+
+          {/* Editor de cursos: profesional responsable y admin */}
+          <Route path="/gestion-cursos" element={<RutaProtegida roles={['profesional', 'admin']}><GestionCursos /></RutaProtegida>} />
+          <Route path="/gestion-cursos/:cursoId" element={<RutaProtegida roles={['profesional', 'admin']}><EditorCurso /></RutaProtegida>} />
+          <Route
+            path="/gestion-cursos/:cursoId/clases/:claseId"
+            element={<RutaProtegida roles={['profesional', 'admin']}><EditorClase /></RutaProtegida>}
+          />
+
+
+
+
 
           <Route path="*" element={<p>Página no encontrada.</p>} />
         </Routes>

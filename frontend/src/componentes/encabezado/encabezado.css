@@ -67,10 +67,13 @@
 }
 .encabezado__salir { background: rgba(255, 255, 255, 0.15); }
 
-/* ===== Pantallas grandes: todo en una fila, sin ☰ ===== */
-@media (min-width: 900px) {
+/* ===== Pantallas grandes: todo en UNA fila, sin ☰ =====
+   Subimos el corte a 1100px: por debajo, el menú no entra en una línea
+   y es más prolijo usar ☰ que partirlo en dos renglones. */
+@media (min-width: 1100px) {
   .encabezado__interior { display: flex; align-items: center; gap: 1.5rem; }
   .encabezado__hamburguesa { display: none; }
+  .encabezado__marca { white-space: nowrap; }
 
   .encabezado__menu {
     display: flex;
@@ -78,13 +81,13 @@
     flex-direction: row;
     align-items: center;
     justify-content: flex-end;
-    flex-wrap: wrap;
-    gap: 0.75rem 1.25rem;
+    flex-wrap: nowrap;
+    gap: 1rem;
     padding: 0;
   }
-  .encabezado__enlaces { flex-direction: row; flex-wrap: wrap; }
-  .encabezado__enlaces a { padding: 0.4rem 0.6rem; }
-  .encabezado__usuario { border-top: none; padding-top: 0; }
+  .encabezado__enlaces { flex-direction: row; flex-wrap: nowrap; gap: 0.1rem; }
+  .encabezado__enlaces a { padding: 0.4rem 0.6rem; font-size: 0.95rem; white-space: nowrap; }
+  .encabezado__usuario { border-top: none; padding-top: 0; white-space: nowrap; }
 }
 
 .encabezado__visitante { display: flex; align-items: center; gap: 1.25rem; }
