@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import {
   obtenerEstructuraCurso,
   editarDatosCurso,
@@ -222,6 +222,32 @@ function EditorCurso() {
     }
   }
 
+
+  const navigate = useNavigate();
+
+  // Crea la clase y abre directamente su editor para cargar el contenido
+  async function agregarClaseYEditar(modulo, titulo) {
+    setAviso(null);
+    try {
+      const actualizado = await agregarClase(modulo.id, titulo);
+      const idsAnteriores = new Set(modulo.clases.map((c) => c.id));
+      const nueva = actualizado.modulos
+        .find((m) => m.id === modulo.id)
+        ?.clases.find((c) => !idsAnteriores.has(c.id));
+      setCurso(actualizado);
+      if (nueva) navigate(`/gestion-cursos/${actualizado.id}/clases/${nueva.id}`);
+      return true;
+    } catch (err) {
+      setAviso({ tipo: 'error', texto: err.detalles?.[0]?.mensaje || err.message });
+      return false;
+    }
+  }
+
+
+
+
+
+
   function confirmarYEjecutar(pregunta, accion, textoExito) {
     if (window.confirm(pregunta)) ejecutar(accion, textoExito);
   }
@@ -385,7 +411,7 @@ function EditorCurso() {
             <AgregarEnLinea
               texto="Agregar clase"
               placeholder="Título de la nueva clase"
-              onEnviar={(titulo) => ejecutar(() => agregarClase(modulo.id, titulo), 'Clase agregada. Tocá "Editar" para cargar su contenido.')}
+                           onEnviar={(titulo) => agregarClaseYEditar(modulo, titulo)}
             />
           </li>
         ))}
