@@ -23,7 +23,7 @@ router.get('/', async (req, res) => {
 
   const profesionales = await prisma.profesional.findMany({
     where: {
-      usuario: { activo: true },
+           usuario: { activo: true, roles: { some: { rol: { nombre: 'profesional' } } } },
       ...(especialidadId && { especialidades: { some: { especialidadId } } }),
     },
     select: {

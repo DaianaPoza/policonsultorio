@@ -38,7 +38,11 @@ app.use('/api/auditoria', rutasAuditoria);
 app.use('/api/cursos', rutasCursos);
 app.use('/api/biblioteca', rutasBiblioteca);
 app.use('/api/editor-cursos', rutasEditorCursos);
+app.use('/api/admin', rutasAdmin);
 
+
+
+import rutasAdmin from './rutas/admin.js';
 
 // Si ninguna ruta coincidió: 404
 app.use((req, res) => {

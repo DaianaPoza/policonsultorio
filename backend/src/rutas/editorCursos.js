@@ -4,7 +4,10 @@ import prisma from '../db.js';
 import { requiereSesion } from '../middlewares/requiereSesion.js';
 import { requiereRol } from '../middlewares/requiereRol.js';
 import { esProfesionalDelCurso } from '../servicios/accesoCurso.js';
+
 import { instanteArgentina } from '../servicios/horarios.js';
+import { registrarAuditoria } from '../servicios/auditoria.js';
+
 
 const router = Router();
 router.use(requiereSesion, requiereRol('profesional', 'admin'));
@@ -64,7 +67,7 @@ async function obtenerEstructura(cursoId) {
       descripcion: true,
       precio: true,
       estado: true,
-      profesionales: { select: { profesional: { select: { usuario: { select: { nombre: true } } } } } },
+           profesionales: { select: { profesional: { select: { id: true, usuario: { select: { nombre: true } } } } } },
       _count: { select: { inscripciones: true } },
       modulos: {
         orderBy: { orden: 'asc' },
@@ -100,6 +103,7 @@ async function responderEstructura(res, cursoId, estado = 200) {
   res.status(estado).json({
     ...resto,
     profesionales: profesionales.map((p) => p.profesional.usuario.nombre),
+        responsables: profesionales.map((p) => ({ id: p.profesional.id, nombre: p.profesional.usuario.nombre })),
     inscriptos: _count.inscripciones,
     modulos: modulos.map((m) => ({
       ...m,
@@ -342,26 +346,85 @@ router.get('/', async (req, res) => {
   );
 });
 
-// POST /api/editor-cursos → nuevo curso en BORRADOR, con quien lo crea como responsable
-router.post('/', requiereRol('profesional'), async (req, res) => {
+
+
+
+// Para que admin elija responsables
+const esquemaResponsables = z.object({
+  profesionalIds: z.array(z.string().min(1)).min(1, 'Elegí al menos un profesional responsable'),
+});
+
+// Devuelve los ids sin repetir si TODOS son profesionales activos con rol profesional; si no, null
+async function validarProfesionales(ids) {
+  const unicos = [...new Set(ids)];
+  const encontrados = await prisma.profesional.count({
+    where: { id: { in: unicos }, usuario: { activo: true, roles: { some: { rol: { nombre: 'profesional' } } } } },
+  });
+  return encontrados === unicos.length ? unicos : null;
+}
+
+// POST /api/editor-cursos → nuevo curso en BORRADOR
+//   · Profesional: queda como responsable quien lo crea.
+//   · Admin (sin ficha de profesional): indica los responsables en "profesionalIds".
+router.post('/', async (req, res) => {
   const datos = esquemaCurso.safeParse(req.body);
   if (!datos.success) return responderErrorValidacion(res, datos);
 
-  const ficha = await prisma.profesional.findUnique({ where: { usuarioId: req.usuario.id }, select: { id: true } });
-  if (!ficha) return res.status(403).json({ error: 'Tu cuenta no tiene ficha de profesional' });
+  let responsables;
+  if (req.usuario.roles.includes('profesional')) {
+    const ficha = await prisma.profesional.findUnique({ where: { usuarioId: req.usuario.id }, select: { id: true } });
+    if (!ficha) return res.status(403).json({ error: 'Tu cuenta no tiene ficha de profesional' });
+    responsables = [ficha.id];
+  } else {
+    const elegidos = esquemaResponsables.safeParse(req.body);
+    if (!elegidos.success) return responderErrorValidacion(res, elegidos);
+    responsables = await validarProfesionales(elegidos.data.profesionalIds);
+    if (!responsables) return res.status(400).json({ error: 'Algún profesional no existe o no está activo' });
+  }
 
   const curso = await prisma.curso.create({
-    data: { ...datos.data, estado: 'borrador', profesionales: { create: [{ profesionalId: ficha.id }] } },
+    data: {
+      ...datos.data,
+      estado: 'borrador',
+      profesionales: { create: responsables.map((profesionalId) => ({ profesionalId })) },
+    },
     select: { id: true },
   });
   await responderEstructura(res, curso.id, 201);
 });
 
+// PUT /api/editor-cursos/:cursoId/profesionales → cambiar responsables (solo admin)
+router.put('/:cursoId/profesionales', requiereRol('admin'), async (req, res) => {
+  const curso = await prisma.curso.findUnique({ where: { id: req.params.cursoId }, select: { id: true } });
+  if (!curso) return res.status(404).json({ error: 'Curso no encontrado' });
+
+  const elegidos = esquemaResponsables.safeParse(req.body);
+  if (!elegidos.success) return responderErrorValidacion(res, elegidos);
+  const ids = await validarProfesionales(elegidos.data.profesionalIds);
+  if (!ids) return res.status(400).json({ error: 'Algún profesional no existe o no está activo' });
+
+  await prisma.$transaction([
+    prisma.cursoProfesional.deleteMany({ where: { cursoId: curso.id } }),
+    prisma.cursoProfesional.createMany({ data: ids.map((profesionalId) => ({ cursoId: curso.id, profesionalId })) }),
+  ]);
+
+  await registrarAuditoria({
+    usuarioId: req.usuario.id,
+    accion: 'asignar_responsables',
+    entidad: 'curso',
+    entidadId: curso.id,
+    detalle: { profesionalIds: ids },
+  });
+  await responderEstructura(res, curso.id);
+});
+
+// GET /api/editor-cursos/:cursoId → estructura completa para editar
 router.get('/:cursoId', async (req, res) => {
   if (!(await autorizar(req, res, req.params.cursoId))) return;
   await responderEstructura(res, req.params.cursoId);
 });
 
+// PUT /api/editor-cursos/:cursoId → título, descripción y precio
 router.put('/:cursoId', async (req, res) => {
   if (!(await autorizar(req, res, req.params.cursoId))) return;
   const datos = esquemaCurso.safeParse(req.body);
@@ -371,6 +434,7 @@ router.put('/:cursoId', async (req, res) => {
   await responderEstructura(res, req.params.cursoId);
 });
 
+// PATCH /api/editor-cursos/:cursoId/estado → borrador / publicado / archivado
 router.patch('/:cursoId/estado', async (req, res) => {
   if (!(await autorizar(req, res, req.params.cursoId))) return;
   const datos = esquemaEstado.safeParse(req.body);
@@ -384,6 +448,12 @@ router.patch('/:cursoId/estado', async (req, res) => {
   await prisma.curso.update({ where: { id: req.params.cursoId }, data: { estado: datos.data.estado } });
   await responderEstructura(res, req.params.cursoId);
 });
+
+
+
+
+
+
 
 // POST /api/editor-cursos/:cursoId/modulos → nuevo módulo al final
 router.post('/:cursoId/modulos', async (req, res) => {
