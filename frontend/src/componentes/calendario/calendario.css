@@ -1,0 +1,52 @@
+.calendario {
+  width: 100%;
+  max-width: 360px;
+  padding: 0.75rem;
+  background: #fff;
+  border: 1px solid var(--color-borde);
+  border-radius: 12px;
+}
+
+.calendario__cabecera { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; }
+.calendario__mes { font-weight: bold; text-transform: capitalize; }
+.calendario__flecha {
+  min-width: 44px; min-height: 44px; padding: 0;
+  background: transparent; color: var(--color-primario); font-size: 1.6rem; line-height: 1; border-radius: 8px;
+}
+.calendario__flecha:hover:not(:disabled) { background: var(--color-fondo); }
+.calendario__flecha:disabled { color: var(--color-borde); cursor: not-allowed; }
+
+.calendario__grilla { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.calendario__dia-semana { text-align: center; font-size: 0.75rem; font-weight: bold; color: var(--color-texto-suave); padding-bottom: 0.25rem; }
+
+.calendario__dia {
+  aspect-ratio: 1;
+  min-height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-texto-suave);
+  font-weight: normal;
+  opacity: 0.45;
+}
+.calendario__dia:disabled { cursor: not-allowed; }
+
+.calendario__dia--habilitado {
+  opacity: 1;
+  color: var(--color-primario);
+  font-weight: bold;
+  border-color: var(--color-primario);
+  background: #eef4fa;
+  cursor: pointer;
+}
+.calendario__dia--habilitado:hover { background: #dce8f4; }
+.calendario__dia--elegido,
+.calendario__dia--elegido:hover { background: var(--color-primario); color: #fff; }
+
+.calendario__leyenda { display: flex; align-items: center; gap: 0.4rem; margin: 0.75rem 0 0; font-size: 0.8rem; color: var(--color-texto-suave); }
+.calendario__muestra { display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: var(--color-fondo); margin-left: 0.5rem; }
+.calendario__muestra:first-child { margin-left: 0; }
+.calendario__muestra--habilitado { background: #eef4fa; border: 1px solid var(--color-primario); }
+
+.calendario__vacio { color: var(--color-texto-suave); }

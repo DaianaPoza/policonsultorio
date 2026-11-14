@@ -4,7 +4,7 @@ import { obtenerTurno, reprogramarTurno } from '../../servicios/turnos.js';
 import { listarProfesionales, obtenerHorarios } from '../../servicios/agenda.js';
 import {
   fechaHoyArgentina,
-  formatearFechaCorta,
+
   formatearFechaHora,
   formatearFechaLarga,
   nombresDeDias,
@@ -13,9 +13,10 @@ import {
 import GrillaHorarios from '../../componentes/grillaHorarios/grillaHorarios.jsx';
 import '../sacarTurno/sacarTurno.css'; // reutilizamos los estilos de los botones de fecha
 import './reprogramarTurno.css';
+import Calendario from '../../componentes/calendario/calendario.jsx';
 
 const DIAS_MAXIMOS_ANTICIPACION = 60;
-const CANTIDAD_FECHAS_A_MOSTRAR = 8;
+const CANTIDAD_FECHAS_A_MOSTRAR = 60;
 
 function ReprogramarTurno() {
   const { turnoId } = useParams();
@@ -154,19 +155,12 @@ function ReprogramarTurno() {
           {profesional ? (
             <>
               <p className="sacar-turno__ayuda">Atiende los {nombresDeDias(profesional.diasAtencion)}.</p>
-              <div className="sacar-turno__fechas">
-                {fechasDisponibles.map((f) => (
-                  <button
-                    key={f}
-                    type="button"
-                    className={`sacar-turno__fecha ${f === fecha ? 'sacar-turno__fecha--elegida' : ''}`}
-                    aria-pressed={f === fecha}
-                    onClick={() => elegirFecha(f)}
-                  >
-                    {formatearFechaCorta(f)}
-                  </button>
-                ))}
-              </div>
+                           <Calendario
+                key={turno.id}
+                fechasHabilitadas={fechasDisponibles}
+                seleccionada={fecha}
+                onElegir={elegirFecha}
+              />
             </>
           ) : (
             <p className="aviso">No se encontraron los días de atención de este profesional.</p>

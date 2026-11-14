@@ -6,16 +6,17 @@ import { obtenerPaciente } from '../../servicios/pacientes.js';
 import {
   fechaHoyArgentina,
   formatearFechaLarga,
-  formatearFechaCorta,
+  
   formatearFechaHora,
   nombresDeDias,
   proximasFechas,
 } from '../../utilidades/fechas.js';
 import GrillaHorarios from '../../componentes/grillaHorarios/grillaHorarios.jsx';
 import './sacarTurno.css';
+import Calendario from '../../componentes/calendario/calendario.jsx';
 
 const DIAS_MAXIMOS_ANTICIPACION = 60; // el servidor aplica el mismo límite
-const CANTIDAD_FECHAS_A_MOSTRAR = 8;
+const CANTIDAD_FECHAS_A_MOSTRAR = 60; // todos los días de atención dentro del límite
 
 // La misma pantalla sirve para dos casos:
 //   · /turnos/nuevo                     → el paciente saca un turno para sí mismo
@@ -182,19 +183,12 @@ function SacarTurno() {
               <p className="sacar-turno__ayuda">
                 Atiende los {nombresDeDias(profesionalElegido.diasAtencion)}.
               </p>
-              <div className="sacar-turno__fechas">
-                {fechasDisponibles.map((f) => (
-                  <button
-                    key={f}
-                    type="button"
-                    className={`sacar-turno__fecha ${f === fecha ? 'sacar-turno__fecha--elegida' : ''}`}
-                    aria-pressed={f === fecha}
-                    onClick={() => elegirFecha(f)}
-                  >
-                    {formatearFechaCorta(f)}
-                  </button>
-                ))}
-              </div>
+                            <Calendario
+                key={profesionalId}
+                fechasHabilitadas={fechasDisponibles}
+                seleccionada={fecha}
+                onElegir={elegirFecha}
+              />
             </>
           )}
         </div>
