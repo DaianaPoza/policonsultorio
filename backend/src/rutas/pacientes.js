@@ -135,4 +135,67 @@ router.get('/:id', async (req, res) => {
   res.json(ficha);
 });
 
+
+// Reglas para editar la ficha (el email y la contraseña NO se editan acá)
+const esquemaEdicionPaciente = z.object({
+  nombre: z.string().trim().min(2, 'El nombre es demasiado corto').max(100),
+  dni: z.string().trim().regex(/^\d{7,8}$/, 'El DNI debe tener 7 u 8 números'),
+  fechaNacimiento: z.iso.date('Fecha inválida (formato AAAA-MM-DD)'),
+  telefono: z.string().trim().max(30).optional(),
+});
+
+// ---------------------------------------------------------------
+// PUT /api/pacientes/:id → editar datos de la ficha (solo recepción y admin)
+// Solo datos administrativos: nunca toca la historia clínica.
+// ---------------------------------------------------------------
+router.put('/:id', requiereRol('recepcion', 'admin'), async (req, res) => {
+  const resultado = esquemaEdicionPaciente.safeParse(req.body);
+  if (!resultado.success) {
+    return res.status(400).json({
+      error: 'Datos inválidos',
+      detalles: resultado.error.issues.map((i) => ({ campo: i.path.join('.'), mensaje: i.message })),
+    });
+  }
+  const datos = resultado.data;
+
+  const existente = await prisma.paciente.findUnique({
+    where: { id: req.params.id },
+    select: { id: true, usuarioId: true },
+  });
+  if (!existente) return res.status(404).json({ error: 'Paciente no encontrado' });
+
+  // El DNI no puede quedar repetido con OTRO paciente
+  const otroConEseDni = await prisma.paciente.findFirst({
+    where: { dni: datos.dni, NOT: { id: existente.id } },
+    select: { id: true },
+  });
+  if (otroConEseDni) return res.status(409).json({ error: 'Ya existe otro paciente con ese DNI' });
+
+  try {
+    // El nombre está en "usuarios" y el resto en "pacientes": se actualizan juntos o ninguno
+    const paciente = await prisma.$transaction(async (tx) => {
+      await tx.usuario.update({ where: { id: existente.usuarioId }, data: { nombre: datos.nombre } });
+      return tx.paciente.update({
+        where: { id: existente.id },
+        data: {
+          dni: datos.dni,
+          fechaNacimiento: new Date(datos.fechaNacimiento),
+          telefono: datos.telefono || null,
+        },
+        select: seleccionPaciente,
+      });
+    });
+    res.json(paciente);
+  } catch (error) {
+    if (error.code === 'P2002') return res.status(409).json({ error: 'Ya existe otro paciente con ese DNI' });
+    throw error;
+  }
+});
+
+
+
+
+
+
+
 export default router;
