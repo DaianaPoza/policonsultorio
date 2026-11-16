@@ -3,7 +3,7 @@ import { z } from 'zod';
 import prisma from '../db.js';
 import { requiereSesion } from '../middlewares/requiereSesion.js';
 import { calcularAgenda } from '../servicios/agenda.js';
-
+import { fechaHoyArgentina } from '../servicios/horarios.js';
 const router = Router();
 router.use(requiereSesion);
 
@@ -32,6 +32,11 @@ router.get('/', async (req, res) => {
       usuario: { select: { nombre: true } },
       especialidades: { select: { especialidad: { select: { id: true, nombre: true } } } },
       disponibilidades: { select: { diaSemana: true } },
+            // Solo fechas de bloqueos vigentes o futuros. El MOTIVO no se envía: es información interna.
+      bloqueos: {
+        where: { hasta: { gte: new Date(`${fechaHoyArgentina()}T00:00:00Z`) } },
+        select: { desde: true, hasta: true },
+      },
     },
     orderBy: { usuario: { nombre: 'asc' } },
   });
@@ -43,6 +48,7 @@ router.get('/', async (req, res) => {
       matricula: p.matricula,
       especialidades: p.especialidades.map((e) => e.especialidad),
       diasAtencion: [...new Set(p.disponibilidades.map((d) => d.diaSemana))].sort(),
+            bloqueos: p.bloqueos.map((b) => ({ desde: b.desde.toISOString().slice(0, 10), hasta: b.hasta.toISOString().slice(0, 10) })),
     }))
   );
 });

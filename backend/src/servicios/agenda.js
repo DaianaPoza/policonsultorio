@@ -34,6 +34,15 @@ export async function calcularAgenda(profesionalId, fecha) {
     return { error: 'Profesional no encontrado', estado: 404 };
   }
 
+
+  // 2 bis. ¿Ese día está bloqueado (vacaciones, congreso, feriado)? Entonces no hay horarios.
+  const dia = new Date(`${fecha}T00:00:00Z`);
+  const bloqueo = await prisma.bloqueo.findFirst({
+    where: { profesionalId, desde: { lte: dia }, hasta: { gte: dia } },
+    select: { id: true },
+  });
+  if (bloqueo) return { profesional, horarios: [], bloqueado: true };
+
   // 3. Turnos que ya ocupan horario ese día (de 00:00 a 00:00 del día siguiente, hora Argentina)
   const turnosOcupados = await prisma.turno.findMany({
     where: {

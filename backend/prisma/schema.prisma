@@ -36,6 +36,7 @@ model Usuario {
 
   inscripcionesCreadas Inscripcion[] @relation("InscripcionesCreadas")
   pagosRegistrados     Pago[]        @relation("PagosRegistrados")
+    bloqueosCreados      Bloqueo[]     @relation("BloqueosCreados")
   @@map("usuarios")
 }
 
@@ -164,6 +165,7 @@ model Profesional {
       cursos           CursoProfesional[]
       devoluciones     Devolucion[]
       contenidos       Contenido[]
+        bloqueos         Bloqueo[]
 
   @@map("profesionales")
 }
@@ -543,4 +545,22 @@ model Contenido {
   autor         Profesional          @relation(fields: [autorId], references: [id])
 
   @@map("contenidos")
+}
+
+// ===================== BLOQUEOS DE AGENDA =====================
+
+// Días en que un profesional NO atiende (vacaciones, congresos, feriados). Fechas sin hora, ambas inclusive.
+model Bloqueo {
+  id            String      @id @default(uuid())
+  profesionalId String      @map("profesional_id")
+  desde         DateTime    @db.Date
+  hasta         DateTime    @db.Date
+  motivo        String
+  creadoPorId   String      @map("creado_por_id")
+  creadoEn      DateTime    @default(now()) @map("creado_en")
+  profesional   Profesional @relation(fields: [profesionalId], references: [id], onDelete: Cascade)
+  creadoPor     Usuario     @relation("BloqueosCreados", fields: [creadoPorId], references: [id])
+
+  @@index([profesionalId, desde, hasta])
+  @@map("bloqueos")
 }

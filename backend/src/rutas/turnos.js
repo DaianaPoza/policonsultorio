@@ -70,6 +70,7 @@ async function verificarHorario({ profesionalId, especialidadId, inicio, pacient
   const instante = new Date(inicio);
   const agenda = await calcularAgenda(profesionalId, fechaArgentinaDe(instante));
   if (agenda.error) return { estado: agenda.estado, error: agenda.error };
+    if (agenda.bloqueado) return { estado: 409, error: 'El profesional no atiende ese día' };
   const { profesional, horarios } = agenda;
 
   if (profesional.usuarioId === pacienteUsuarioId) {
