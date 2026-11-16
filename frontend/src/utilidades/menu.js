@@ -21,6 +21,7 @@ export const MENU_POR_ROL = {
   ],
   profesional: [
     { a: '/agenda', texto: 'Mi agenda' },
+        { a: '/disponibilidad', texto: 'Mi disponibilidad' },
     { a: '/cursos-a-cargo', texto: 'Cursos a cargo' },
      { a: '/gestion-cursos', texto: 'Editar cursos' },
     { a: '/contenidos', texto: 'Mis contenidos' },

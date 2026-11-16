@@ -14,6 +14,9 @@ import {
 import GrillaHorarios from '../../componentes/grillaHorarios/grillaHorarios.jsx';
 import './sacarTurno.css';
 import Calendario from '../../componentes/calendario/calendario.jsx';
+import { quitarFechasBloqueadas } from '../../utilidades/bloqueos.js';
+
+
 
 const DIAS_MAXIMOS_ANTICIPACION = 60; // el servidor aplica el mismo límite
 const CANTIDAD_FECHAS_A_MOSTRAR = 60; // todos los días de atención dentro del límite
@@ -134,7 +137,10 @@ function SacarTurno() {
   const especialidadElegida = especialidades.find((e) => String(e.id) === especialidadId);
 
   const fechasDisponibles = profesionalElegido
-    ? proximasFechas(profesionalElegido.diasAtencion, hoy, CANTIDAD_FECHAS_A_MOSTRAR, DIAS_MAXIMOS_ANTICIPACION)
+    ? quitarFechasBloqueadas(
+        proximasFechas(profesionalElegido.diasAtencion, hoy, CANTIDAD_FECHAS_A_MOSTRAR, DIAS_MAXIMOS_ANTICIPACION),
+        profesionalElegido.bloqueos
+      )
     : [];
 
   return (

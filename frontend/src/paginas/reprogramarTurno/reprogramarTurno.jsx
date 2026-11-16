@@ -14,6 +14,8 @@ import GrillaHorarios from '../../componentes/grillaHorarios/grillaHorarios.jsx'
 import '../sacarTurno/sacarTurno.css'; // reutilizamos los estilos de los botones de fecha
 import './reprogramarTurno.css';
 import Calendario from '../../componentes/calendario/calendario.jsx';
+import { quitarFechasBloqueadas } from '../../utilidades/bloqueos.js';
+
 
 const DIAS_MAXIMOS_ANTICIPACION = 60;
 const CANTIDAD_FECHAS_A_MOSTRAR = 60;
@@ -130,7 +132,10 @@ function ReprogramarTurno() {
 
   const sePuedeReprogramar = turno.estado === 'reservado' && new Date(turno.inicio) > new Date();
   const fechasDisponibles = profesional
-    ? proximasFechas(profesional.diasAtencion, hoy, CANTIDAD_FECHAS_A_MOSTRAR, DIAS_MAXIMOS_ANTICIPACION)
+    ? quitarFechasBloqueadas(
+        proximasFechas(profesional.diasAtencion, hoy, CANTIDAD_FECHAS_A_MOSTRAR, DIAS_MAXIMOS_ANTICIPACION),
+        profesional.bloqueos
+      )
     : [];
 
   return (

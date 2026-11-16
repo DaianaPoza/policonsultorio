@@ -1,0 +1,42 @@
+.gestion-agenda { max-width: 860px; display: flex; flex-direction: column; gap: 1rem; }
+.gestion-agenda h2 { margin: 0; }
+.gestion-agenda h3 { margin: 0 0 0.25rem; font-size: 1.15rem; }
+.gestion-agenda__ayuda { margin: 0; font-size: 0.9rem; color: var(--color-texto-suave); }
+.gestion-agenda__bloque { display: flex; flex-direction: column; gap: 0.75rem; }
+.gestion-agenda__botones { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+
+.gestion-agenda__selector { display: flex; flex-direction: column; gap: 0.25rem; font-weight: bold; max-width: 360px; }
+.gestion-agenda__selector select { font-weight: normal; }
+
+/* Franjas: en celular cada una es una "tarjetita" de 2 columnas; en pantallas grandes, una fila */
+.gestion-agenda__franjas { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.6rem; }
+.gestion-agenda__franja {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem 0.75rem; align-items: end;
+  padding: 0.75rem; background: var(--color-fondo); border-radius: 8px;
+}
+.gestion-agenda__franja label { display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.85rem; font-weight: bold; }
+.gestion-agenda__franja select,
+.gestion-agenda__franja input { font-weight: normal; width: 100%; }
+
+.gestion-agenda__bloqueos { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.gestion-agenda__bloqueos li {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem;
+  padding: 0.6rem 0.75rem; background: var(--color-fondo); border-radius: 8px;
+}
+
+.gestion-agenda__nuevo-bloqueo { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem 0.75rem; align-items: end; }
+.gestion-agenda__nuevo-bloqueo label { display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.85rem; font-weight: bold; }
+.gestion-agenda__nuevo-bloqueo input { font-weight: normal; width: 100%; }
+.gestion-agenda__motivo { grid-column: 1 / -1; }
+.gestion-agenda__nuevo-bloqueo button { grid-column: 1 / -1; justify-self: start; }
+
+.gestion-agenda__afectados { padding: 0.75rem 1rem; border-left: 4px solid #b26a00; background: #fff4e0; border-radius: 0 8px 8px 0; }
+.gestion-agenda__afectados p { margin: 0 0 0.5rem; }
+.gestion-agenda__afectados ul { margin: 0; padding-left: 1.2rem; }
+
+@media (min-width: 720px) {
+  .gestion-agenda__franja { grid-template-columns: 1.3fr 1fr 1fr 1fr auto; }
+  .gestion-agenda__nuevo-bloqueo { grid-template-columns: 1fr 1fr 2fr auto; }
+  .gestion-agenda__motivo,
+  .gestion-agenda__nuevo-bloqueo button { grid-column: auto; }
+}

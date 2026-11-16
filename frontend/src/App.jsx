@@ -28,7 +28,7 @@ import EditorClase from './paginas/editorClase/editorClase.jsx';
 import FichaPaciente from './paginas/fichaPaciente/fichaPaciente.jsx';
 import ReprogramarTurno from './paginas/reprogramarTurno/reprogramarTurno.jsx';
 import Cuentas from './paginas/cuentas/cuentas.jsx';
-
+import GestionAgenda from './paginas/gestionAgenda/gestionAgenda.jsx';
 function App() {
   return (
     <>
@@ -94,7 +94,7 @@ function App() {
           {/* Administración */}
           <Route path="/admin/cuentas" element={<RutaProtegida roles={['admin']}><Cuentas /></RutaProtegida>} />
 
-
+          <Route path="/disponibilidad" element={<RutaProtegida roles={['profesional', 'admin']}><GestionAgenda /></RutaProtegida>} />
 
           <Route path="*" element={<p>Página no encontrada.</p>} />
         </Routes>
