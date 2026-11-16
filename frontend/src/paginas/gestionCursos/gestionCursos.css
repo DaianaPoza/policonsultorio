@@ -14,3 +14,6 @@
 /* Reutilizable en todo el editor */
 .campo-error { color: var(--color-error); font-weight: normal; font-size: 0.9rem; }
 [aria-invalid='true'] { border-color: var(--color-error); }
+
+
+.gestion-cursos__botones { display: flex; flex-wrap: wrap; gap: 0.6rem; }

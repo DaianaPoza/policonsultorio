@@ -1,0 +1,12 @@
+.lista-casillas { border: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.4rem; }
+.lista-casillas legend { font-weight: bold; padding: 0; margin-bottom: 0.4rem; }
+.lista-casillas__opciones { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.lista-casillas__opcion {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  min-height: 40px; padding: 0.3rem 0.8rem;
+  border: 1px solid var(--color-borde); border-radius: 999px; background: #fff;
+  font-weight: normal; cursor: pointer;
+}
+.lista-casillas__opcion--marcada { border-color: var(--color-primario); background: #eef4fa; color: var(--color-primario); font-weight: bold; }
+.lista-casillas__opcion input { margin: 0; width: auto; }
+.lista-casillas__error { color: #b3261e; font-size: 0.85rem; }

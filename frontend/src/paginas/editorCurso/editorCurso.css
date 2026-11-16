@@ -231,3 +231,6 @@
   .editor-curso__botones { flex-shrink: 0; }
   .modulo-editor { padding: 1.25rem 1.5rem; }
 }
+
+.editor-curso__responsables { display: flex; flex-direction: column; gap: 0.75rem; padding: 0 1rem 1rem; }
+.editor-curso__responsables button { align-self: flex-start; }

@@ -1,18 +1,30 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { listarCursosEditables, crearCurso } from '../../servicios/editorCursos.js';
+import { listarTodosLosProfesionales } from '../../servicios/admin.js';
 import { useSesion } from '../../contexto/sesion/sesionContexto.js';
 import { tieneRol } from '../../utilidades/roles.js';
 import { formatearPesos } from '../../utilidades/dinero.js';
+import ListaCasillas from '../../componentes/listaCasillas/listaCasillas.jsx';
 import './gestionCursos.css';
 
 const NOMBRES_ESTADO = { borrador: 'Borrador', publicado: 'Publicado', archivado: 'Archivado' };
 
-function FormularioNuevoCurso({ onCreado }) {
+// elegirResponsables = true cuando crea admin (sin ficha de profesional): debe indicar quién estará a cargo
+function FormularioNuevoCurso({ elegirResponsables, onCreado, onCancelar }) {
   const [valores, setValores] = useState({ titulo: '', descripcion: '', precio: '' });
+  const [profesionales, setProfesionales] = useState([]);
+  const [responsables, setResponsables] = useState([]);
   const [errores, setErrores] = useState({});
   const [errorGeneral, setErrorGeneral] = useState('');
   const [guardando, setGuardando] = useState(false);
+
+  useEffect(() => {
+    if (!elegirResponsables) return;
+    listarTodosLosProfesionales()
+      .then(setProfesionales)
+      .catch((err) => setErrorGeneral(err.message));
+  }, [elegirResponsables]);
 
   function manejarCambio(e) {
     setValores({ ...valores, [e.target.name]: e.target.value });
@@ -24,7 +36,8 @@ function FormularioNuevoCurso({ onCreado }) {
     setErrorGeneral('');
     setGuardando(true);
     try {
-      const curso = await crearCurso({ ...valores, precio: Number(valores.precio) });
+      const datos = { ...valores, precio: Number(valores.precio), ...(elegirResponsables && { profesionalIds: responsables }) };
+      const curso = await crearCurso(datos);
       onCreado(curso);
     } catch (err) {
       if (err.estado === 400 && err.detalles) {
@@ -57,7 +70,23 @@ function FormularioNuevoCurso({ onCreado }) {
         <input name="precio" type="number" min="0" step="1" value={valores.precio} onChange={manejarCambio} aria-invalid={Boolean(errores.precio)} />
         {errores.precio && <span className="campo-error">{errores.precio}</span>}
       </label>
-      <button type="submit" disabled={guardando}>{guardando ? 'Creando…' : 'Crear curso (borrador)'}</button>
+
+      {elegirResponsables && (
+        <ListaCasillas
+          leyenda="Profesionales responsables"
+          opciones={profesionales.map((p) => ({ valor: p.id, texto: `${p.nombre} (${p.matricula})` }))}
+          seleccionados={responsables}
+          onCambiar={setResponsables}
+          error={errores.profesionalIds}
+        />
+      )}
+
+      <div className="gestion-cursos__botones">
+        <button type="submit" disabled={guardando || (elegirResponsables && responsables.length === 0)}>
+          {guardando ? 'Creando…' : 'Crear curso (borrador)'}
+        </button>
+        <button type="button" className="boton-secundario" onClick={onCancelar}>Cancelar</button>
+      </div>
     </form>
   );
 }
@@ -79,18 +108,27 @@ function GestionCursos() {
 
   if (cargando) return <p>Cargando…</p>;
 
+  const esProfesional = tieneRol(usuario, 'profesional');
+  const puedeCrear = esProfesional || tieneRol(usuario, 'admin');
+
   return (
     <section className="gestion-cursos">
       <div className="gestion-cursos__encabezado">
         <h1>Editar cursos</h1>
-        {tieneRol(usuario, 'profesional') && !creando && (
+        {puedeCrear && !creando && (
           <button type="button" onClick={() => setCreando(true)}>+ Nuevo curso</button>
         )}
       </div>
 
       {error && <p className="mensaje-error">{error}</p>}
 
-      {creando && <FormularioNuevoCurso onCreado={(curso) => navegar(`/gestion-cursos/${curso.id}`)} />}
+      {creando && (
+        <FormularioNuevoCurso
+          elegirResponsables={!esProfesional}
+          onCreado={(curso) => navegar(`/gestion-cursos/${curso.id}`)}
+          onCancelar={() => setCreando(false)}
+        />
+      )}
 
       {cursos.length === 0 ? (
         <p>No tenés cursos para editar.</p>

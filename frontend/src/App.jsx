@@ -27,7 +27,7 @@ import EditorCurso from './paginas/editorCurso/editorCurso.jsx';
 import EditorClase from './paginas/editorClase/editorClase.jsx';
 import FichaPaciente from './paginas/fichaPaciente/fichaPaciente.jsx';
 import ReprogramarTurno from './paginas/reprogramarTurno/reprogramarTurno.jsx';
-
+import Cuentas from './paginas/cuentas/cuentas.jsx';
 
 function App() {
   return (
@@ -65,7 +65,7 @@ function App() {
             path="/turnos/:turnoId/reprogramar"
             element={<RutaProtegida roles={['paciente', 'recepcion', 'admin']}><ReprogramarTurno /></RutaProtegida>}
           />
-          
+
           {/* Personal */}
           <Route
             path="/pacientes/nuevo"
@@ -91,7 +91,8 @@ function App() {
             element={<RutaProtegida roles={['profesional', 'admin']}><EditorClase /></RutaProtegida>}
           />
 
-
+          {/* Administración */}
+          <Route path="/admin/cuentas" element={<RutaProtegida roles={['admin']}><Cuentas /></RutaProtegida>} />
 
 
 

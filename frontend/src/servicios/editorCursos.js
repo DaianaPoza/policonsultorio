@@ -9,6 +9,8 @@ export const crearCurso = (datos) => pedirApi('/editor-cursos', enviar('POST', d
 export const obtenerEstructuraCurso = (id) => pedirApi(`/editor-cursos/${c(id)}`);
 export const editarDatosCurso = (id, datos) => pedirApi(`/editor-cursos/${c(id)}`, enviar('PUT', datos));
 export const cambiarEstadoCurso = (id, estado) => pedirApi(`/editor-cursos/${c(id)}/estado`, enviar('PATCH', { estado }));
+export const asignarResponsables = (id, profesionalIds) => pedirApi(`/editor-cursos/${c(id)}/profesionales`, enviar('PUT', { profesionalIds }));
+
 
 // Módulos
 export const agregarModulo = (cursoId, titulo) => pedirApi(`/editor-cursos/${c(cursoId)}/modulos`, enviar('POST', { titulo }));

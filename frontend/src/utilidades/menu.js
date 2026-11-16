@@ -32,6 +32,7 @@ export const MENU_POR_ROL = {
     { a: '/inscripciones', texto: 'Inscripciones' },
   ],
   admin: [
+        { a: '/admin/cuentas', texto: 'Cuentas' },
     { a: '/pacientes', texto: 'Pacientes' },
     { a: '/inscripciones', texto: 'Inscripciones' },
      { a: '/gestion-cursos', texto: 'Cursos' },

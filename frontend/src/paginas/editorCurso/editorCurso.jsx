@@ -4,6 +4,7 @@ import {
   obtenerEstructuraCurso,
   editarDatosCurso,
   cambiarEstadoCurso,
+    asignarResponsables,
   agregarModulo,
   renombrarModulo,
   moverModulo,
@@ -13,6 +14,13 @@ import {
   eliminarClase,
 } from '../../servicios/editorCursos.js';
 import './editorCurso.css';
+import { listarTodosLosProfesionales } from '../../servicios/admin.js';
+import { useSesion } from '../../contexto/sesion/sesionContexto.js';
+import { tieneRol } from '../../utilidades/roles.js';
+import ListaCasillas from '../../componentes/listaCasillas/listaCasillas.jsx';
+
+
+
 
 const NOMBRES_ESTADO = { borrador: 'Borrador', publicado: 'Publicado', archivado: 'Archivado' };
 
@@ -149,6 +157,50 @@ function AgregarEnLinea({ texto, placeholder, onEnviar, className = '' }) {
   );
 }
 
+
+/* Solo para admin: elegir los profesionales a cargo del curso */
+function SeccionResponsables({ curso, onGuardar }) {
+  const [profesionales, setProfesionales] = useState([]);
+  const [elegidos, setElegidos] = useState(curso.responsables.map((r) => r.id));
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    listarTodosLosProfesionales()
+      .then(setProfesionales)
+      .catch((err) => setError(err.message));
+  }, []);
+
+  const actuales = curso.responsables.map((r) => r.id).sort().join();
+  const sinCambios = [...elegidos].sort().join() === actuales;
+
+  return (
+    <details className="tarjeta editor-curso__plegable">
+      <summary>Responsables: {curso.profesionales.join(', ') || 'ninguno'}</summary>
+      <div className="editor-curso__responsables">
+        {error && <p className="mensaje-error">{error}</p>}
+        <ListaCasillas
+          leyenda="Profesionales a cargo del curso"
+          opciones={profesionales.map((p) => ({ valor: p.id, texto: `${p.nombre} (${p.matricula})` }))}
+          seleccionados={elegidos}
+          onCambiar={setElegidos}
+          error={elegidos.length === 0 ? 'Elegí al menos un profesional.' : ''}
+        />
+        <button type="button" disabled={elegidos.length === 0 || sinCambios} onClick={() => onGuardar(elegidos)}>
+          Guardar responsables
+        </button>
+      </div>
+    </details>
+  );
+}
+
+
+
+
+
+
+
+
+
 function FormularioDatosCurso({ curso, onGuardar }) {
   const [valores, setValores] = useState({
     titulo: curso.titulo,
@@ -189,6 +241,7 @@ function FormularioDatosCurso({ curso, onGuardar }) {
 ------------------------------------------------------------------- */
 function EditorCurso() {
   const { cursoId } = useParams();
+    const { usuario } = useSesion();
   const [curso, setCurso] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [errorCarga, setErrorCarga] = useState('');
@@ -317,6 +370,16 @@ function EditorCurso() {
           onGuardar={(datos) => ejecutar(() => editarDatosCurso(curso.id, datos), 'Datos guardados.')}
         />
       </details>
+
+
+
+
+      {tieneRol(usuario, 'admin') && (
+        <SeccionResponsables
+          curso={curso}
+          onGuardar={(ids) => ejecutar(() => asignarResponsables(curso.id, ids), 'Responsables actualizados.')}
+        />
+      )}
 
       {/* ----- Estructura ----- */}
       <h2>Contenido del curso</h2>

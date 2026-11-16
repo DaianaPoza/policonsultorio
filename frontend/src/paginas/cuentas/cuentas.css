@@ -1,0 +1,36 @@
+.cuentas { max-width: 860px; display: flex; flex-direction: column; gap: 0.75rem; }
+.cuentas__encabezado { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 1rem; }
+.cuentas__encabezado h2 { margin: 0; }
+.cuentas__buscador { width: 100%; max-width: 360px; }
+.cuentas__ayuda { margin: 0; font-size: 0.85rem; color: var(--color-texto-suave); }
+
+.cuentas__lista { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.6rem; }
+.cuentas__item { display: flex; flex-direction: column; gap: 0.5rem; }
+.cuentas__item--inactiva { opacity: 0.7; }
+.cuentas__cabecera { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; }
+.cuentas__email { font-size: 0.9rem; color: var(--color-texto-suave); overflow-wrap: anywhere; }
+.cuentas__vos { font-size: 0.85rem; color: var(--color-texto-suave); }
+.cuentas__inactiva { font-size: 0.8rem; font-weight: bold; color: #b3261e; border: 1px solid #b3261e; border-radius: 999px; padding: 0.1rem 0.6rem; white-space: nowrap; }
+.cuentas__detalle { margin: 0; font-size: 0.9rem; color: var(--color-texto-suave); }
+
+.cuentas__chips { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.cuentas__rol { font-size: 0.8rem; font-weight: bold; padding: 0.15rem 0.65rem; border-radius: 999px; background: var(--color-fondo); }
+.cuentas__rol--admin { background: #fde8e7; color: #8c1d18; }
+.cuentas__rol--profesional { background: #e3f0fb; color: var(--color-primario); }
+.cuentas__rol--recepcion { background: #fff4d6; color: #7a5600; }
+.cuentas__rol--paciente { background: #e6f4ea; color: #1e6b3a; }
+
+.cuentas__formulario,
+.cuentas__roles { display: flex; flex-direction: column; gap: 0.75rem; }
+.cuentas__formulario h2 { margin: 0; font-size: 1.2rem; }
+.cuentas__formulario label,
+.cuentas__subformulario label { display: flex; flex-direction: column; gap: 0.25rem; font-weight: bold; }
+.cuentas__formulario input,
+.cuentas__subformulario input { font-weight: normal; max-width: 360px; }
+
+.cuentas__subformulario {
+  display: flex; flex-direction: column; gap: 0.75rem;
+  padding: 0.75rem 1rem; border-left: 3px solid var(--color-primario); background: var(--color-fondo); border-radius: 0 8px 8px 0;
+}
+.cuentas__subtitulo { margin: 0; font-weight: bold; color: var(--color-primario); }
+.cuentas__botones { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
