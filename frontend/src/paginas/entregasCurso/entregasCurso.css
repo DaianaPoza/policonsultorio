@@ -1,25 +1,23 @@
-.entregas-curso { max-width: 760px; }
-.entregas-curso__error { color: #c0392b; }
-.entregas-curso__lista { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 1rem; }
+.entregas-curso { max-width: 820px; }
+.entregas-curso__volver { display: inline-block; margin-bottom: 1rem; font-size: 0.9rem; text-decoration: none; }
+.entregas-curso .encabezado-pagina .etiqueta-seccion { margin-bottom: 0.25rem; color: var(--area-cursos); }
+.entregas-curso__lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1rem; }
 
-.entrega-curso { padding: 0.75rem 1rem; border: 1px solid #ddd; border-radius: 8px; background: #fff; }
-.entrega-curso--pendiente { border-left: 6px solid #e0b000; }
-.entrega-curso__encabezado { margin-top: 0; }
-.entrega-curso__aviso { color: #8a5a00; font-weight: bold; }
-.entrega-curso__consigna { color: #555; font-style: italic; }
-.entrega-curso__respuesta { white-space: pre-wrap; }
+.entrega-curso { display: flex; flex-direction: column; gap: 0.75rem; }
+.entrega-curso--pendiente { border-left: 3px solid var(--color-alerta); }
+.entrega-curso__encabezado { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+.entrega-curso__encabezado > div { display: flex; flex-direction: column; }
+.entrega-curso__encabezado span:not(.insignia) { font-size: 0.86rem; color: var(--color-texto-suave); }
+.entrega-curso__consigna { margin: 0; padding-left: 0.75rem; border-left: 3px solid var(--area-cursos-claro); color: var(--color-texto-suave); font-size: 0.9rem; }
+.entrega-curso__respuesta { margin: 0; white-space: pre-wrap; padding: 0.85rem 1rem; border-radius: var(--radio-chico); background: var(--color-fondo); }
 
-.devolucion { margin-top: 0.75rem; padding: 0.75rem; border-radius: 6px; border: 1px solid; }
-.devolucion--aprobada { background: #e8f6ec; border-color: #2e8b57; }
-.devolucion--rehacer { background: #fff8e1; border-color: #e0b000; }
-.devolucion__encabezado { margin: 0 0 0.25rem; }
+.devolucion { display: flex; flex-direction: column; gap: 0.5rem; align-items: flex-start; padding: 0.85rem 1rem; border-radius: var(--radio-chico); border-left: 3px solid; }
+.devolucion--aprobada { background: var(--color-exito-claro); border-color: var(--color-exito); }
+.devolucion--rehacer { background: var(--color-alerta-claro); border-color: var(--color-alerta); }
+.devolucion__encabezado { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0; font-size: 0.85rem; color: var(--color-texto-suave); }
 .devolucion__comentario { margin: 0; white-space: pre-wrap; }
-.devolucion__editar { margin-top: 0.5rem; background: #777; }
 
-.devolucion-form { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.75rem; }
-.devolucion-form label { display: flex; flex-direction: column; gap: 0.25rem; font-weight: bold; }
-.devolucion-form textarea { font: inherit; font-weight: normal; padding: 0.5rem; border: 1px solid #bbb; border-radius: 6px; }
-.devolucion-form__fila { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.devolucion-form select { padding: 0.5rem; font: inherit; border: 1px solid #bbb; border-radius: 6px; }
-.devolucion-form__cancelar { background: #777; }
-.devolucion-form__error { color: #c0392b; margin: 0; }
+.devolucion-form { display: flex; flex-direction: column; gap: 0.75rem; align-items: flex-start; padding-top: 0.75rem; border-top: 1px solid var(--color-borde); }
+.devolucion-form > label { display: flex; flex-direction: column; gap: 0.35rem; font-weight: 600; width: 100%; }
+.devolucion-form textarea { font-weight: 400; }
+.devolucion-form__botones { display: flex; gap: 0.5rem; }

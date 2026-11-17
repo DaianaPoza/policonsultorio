@@ -1,9 +1,13 @@
-.mis-datos dl {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 0.5rem 1rem;
+.mis-datos { max-width: 640px; }
+.mis-datos__lista { margin: 0; }
+.mis-datos__fila { display: grid; grid-template-columns: 1fr; gap: 0.15rem; padding: 0.9rem 0; border-top: 1px solid var(--color-borde); }
+.mis-datos__fila:first-child { border-top: 0; padding-top: 0; }
+.mis-datos__fila:last-child { padding-bottom: 0; }
+.mis-datos__fila dt { font-size: 0.8rem; color: var(--color-texto-tenue); }
+.mis-datos__fila dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
+.mis-datos__cuenta { margin-top: 1.25rem; font-size: 0.9rem; color: var(--color-texto-suave); }
+
+@media (min-width: 560px) {
+  .mis-datos__fila { grid-template-columns: 11rem 1fr; align-items: baseline; }
+  .mis-datos__fila dt { font-size: 0.88rem; }
 }
-.mis-datos dt { font-weight: bold; }
-.mis-datos dd { margin: 0; }
-.mis-datos__nota { color: #555; font-size: 0.9rem; }
-.mis-datos__error { color: #c0392b; }

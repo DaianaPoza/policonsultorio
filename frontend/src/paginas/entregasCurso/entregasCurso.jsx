@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
+import { Inbox } from 'lucide-react';
 import { obtenerCurso, listarEntregasCurso, guardarDevolucion } from '../../servicios/cursos.js';
 import { formatearFechaHora } from '../../utilidades/fechas.js';
 import './entregasCurso.css';
 
-const NOMBRES_RESULTADO = { aprobada: 'Aprobada', rehacer: 'Rehacer' };
+const NOMBRES_RESULTADO = { aprobada: 'Aprobada', rehacer: 'Para rehacer' };
 
 function FormularioDevolucion({ entrega, onGuardada, onCancelar }) {
   const [comentario, setComentario] = useState(entrega.devolucion?.comentario ?? '');
@@ -31,17 +32,30 @@ function FormularioDevolucion({ entrega, onGuardada, onCancelar }) {
         Devolución para el paciente
         <textarea rows={3} value={comentario} onChange={(e) => setComentario(e.target.value)} />
       </label>
-      <div className="devolucion-form__fila">
-        <select value={resultado} onChange={(e) => setResultado(e.target.value)}>
-          <option value="aprobada">Aprobada</option>
-          <option value="rehacer">Rehacer</option>
-        </select>
-        <button type="submit" disabled={guardando}>{guardando ? 'Guardando…' : 'Guardar devolución'}</button>
+
+      {/* Dos opciones excluyentes: botones de radio con aspecto de "segmentos" */}
+      <div className="segmentado" role="radiogroup" aria-label="Resultado">
+        {Object.entries(NOMBRES_RESULTADO).map(([valor, texto]) => (
+          <label key={valor}>
+            <input
+              type="radio"
+              name={`resultado-${entrega.id}`}
+              value={valor}
+              checked={resultado === valor}
+              onChange={() => setResultado(valor)}
+            />
+            {texto}
+          </label>
+        ))}
+      </div>
+
+      {error && <p className="mensaje-error">{error}</p>}
+      <div className="devolucion-form__botones">
+        <button type="submit" disabled={guardando || !comentario.trim()}>{guardando ? 'Guardando…' : 'Guardar devolución'}</button>
         {onCancelar && (
-          <button type="button" className="devolucion-form__cancelar" onClick={onCancelar}>Cancelar</button>
+          <button type="button" className="boton-secundario" onClick={onCancelar}>Cancelar</button>
         )}
       </div>
-      {error && <p className="devolucion-form__error">{error}</p>}
     </form>
   );
 }
@@ -52,6 +66,7 @@ function TarjetaEntrega({ entrega, onDevolucionGuardada }) {
 
   // Si el paciente volvió a entregar DESPUÉS de la última devolución, hay algo nuevo para revisar
   const reentregada = devolucion && new Date(entrega.actualizadaEn) > new Date(devolucion.actualizadaEn);
+  const pendiente = !devolucion || reentregada;
 
   function manejarGuardada(entregaId, nuevaDevolucion) {
     onDevolucionGuardada(entregaId, nuevaDevolucion);
@@ -59,22 +74,28 @@ function TarjetaEntrega({ entrega, onDevolucionGuardada }) {
   }
 
   return (
-    <li className={`entrega-curso ${!devolucion || reentregada ? 'entrega-curso--pendiente' : ''}`}>
-      <p className="entrega-curso__encabezado">
-        <strong>{entrega.paciente}</strong> · {entrega.clase} · {formatearFechaHora(entrega.actualizadaEn)} h
-        {reentregada && <span className="entrega-curso__aviso"> · Reentregada después de la devolución</span>}
-      </p>
+    <li className={`tarjeta entrega-curso ${pendiente ? 'entrega-curso--pendiente' : ''}`}>
+      <header className="entrega-curso__encabezado">
+        <div>
+          <strong>{entrega.paciente}</strong>
+          <span>{entrega.clase} · {formatearFechaHora(entrega.actualizadaEn)} h</span>
+        </div>
+        {pendiente && <span className="insignia insignia--aviso">{reentregada ? 'Reentregada' : 'Para revisar'}</span>}
+      </header>
+
       <p className="entrega-curso__consigna">{entrega.consigna}</p>
       <p className="entrega-curso__respuesta">{entrega.respuesta}</p>
 
       {devolucion && !editando && (
         <div className={`devolucion devolucion--${devolucion.resultado}`}>
           <p className="devolucion__encabezado">
-            <strong>{NOMBRES_RESULTADO[devolucion.resultado]}</strong> · {devolucion.profesional} ·{' '}
-            {formatearFechaHora(devolucion.actualizadaEn)} h
+            <span className={`insignia ${devolucion.resultado === 'aprobada' ? 'insignia--ok' : 'insignia--aviso'}`}>
+              {NOMBRES_RESULTADO[devolucion.resultado]}
+            </span>
+            <span>{devolucion.profesional} · {formatearFechaHora(devolucion.actualizadaEn)} h</span>
           </p>
           <p className="devolucion__comentario">{devolucion.comentario}</p>
-          <button type="button" className="devolucion__editar" onClick={() => setEditando(true)}>
+          <button type="button" className="boton-texto boton-chico" onClick={() => setEditando(true)}>
             Editar devolución
           </button>
         </div>
@@ -115,10 +136,9 @@ function EntregasCurso() {
   if (cargando) return <p>Cargando entregas…</p>;
   if (error) {
     return (
-      <section>
-        <h2>Entregas</h2>
-        <p className="entregas-curso__error">{error}</p>
-        <Link to="/cursos-a-cargo">← Cursos a cargo</Link>
+      <section className="entregas-curso">
+        <Link to="/cursos-a-cargo" className="entregas-curso__volver">← Cursos a cargo</Link>
+        <p className="mensaje-error">{error}</p>
       </section>
     );
   }
@@ -129,14 +149,26 @@ function EntregasCurso() {
 
   return (
     <section className="entregas-curso">
-      <Link to="/cursos-a-cargo">← Cursos a cargo</Link>
-      <h2>Entregas · {curso.titulo}</h2>
-      <p>
-        {entregas.length} entrega(s) · <strong>{pendientes} para revisar</strong>
-      </p>
+      <Link to="/cursos-a-cargo" className="entregas-curso__volver">← Cursos a cargo</Link>
+
+      <header className="encabezado-pagina">
+        <div>
+          <p className="etiqueta-seccion">Entregas</p>
+          <h1>{curso.titulo}</h1>
+          <p>{entregas.length} entrega(s) en total.</p>
+        </div>
+        {pendientes > 0 ? (
+          <span className="insignia insignia--aviso">{pendientes} para revisar</span>
+        ) : (
+          entregas.length > 0 && <span className="insignia insignia--ok">Todo revisado</span>
+        )}
+      </header>
 
       {entregas.length === 0 ? (
-        <p>Todavía no hay entregas.</p>
+        <div className="tarjeta vacio">
+          <Inbox size={32} aria-hidden="true" />
+          <p>Todavía no hay entregas.</p>
+        </div>
       ) : (
         <ul className="entregas-curso__lista">
           {entregas.map((e) => (
