@@ -1,25 +1,35 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
+import { Check, CircleCheck } from 'lucide-react';
 import { listarEspecialidades, listarProfesionales, obtenerHorarios } from '../../servicios/agenda.js';
 import { reservarTurno } from '../../servicios/turnos.js';
 import { obtenerPaciente } from '../../servicios/pacientes.js';
 import {
   fechaHoyArgentina,
   formatearFechaLarga,
-  
   formatearFechaHora,
   nombresDeDias,
   proximasFechas,
 } from '../../utilidades/fechas.js';
-import GrillaHorarios from '../../componentes/grillaHorarios/grillaHorarios.jsx';
-import './sacarTurno.css';
-import Calendario from '../../componentes/calendario/calendario.jsx';
 import { quitarFechasBloqueadas } from '../../utilidades/bloqueos.js';
-
-
+import GrillaHorarios from '../../componentes/grillaHorarios/grillaHorarios.jsx';
+import Calendario from '../../componentes/calendario/calendario.jsx';
+import './sacarTurno.css';
 
 const DIAS_MAXIMOS_ANTICIPACION = 60; // el servidor aplica el mismo límite
 const CANTIDAD_FECHAS_A_MOSTRAR = 60; // todos los días de atención dentro del límite
+
+// Título de cada paso: un círculo con el número, que pasa a ✓ cuando el paso está completo
+function TituloPaso({ numero, titulo, completo }) {
+  return (
+    <h2 className={`paso__titulo ${completo ? 'paso__titulo--completo' : ''}`}>
+      <span className="paso__numero" aria-hidden="true">
+        {completo ? <Check size={14} strokeWidth={3} /> : numero}
+      </span>
+      {titulo}
+    </h2>
+  );
+}
 
 // La misma pantalla sirve para dos casos:
 //   · /turnos/nuevo                     → el paciente saca un turno para sí mismo
@@ -107,7 +117,7 @@ function SacarTurno() {
     setError('');
   }
 
-  // Paso 5: enviar la reserva al servidor
+  // Enviar la reserva al servidor
   async function confirmarReserva() {
     setReservando(true);
     setError('');
@@ -120,6 +130,7 @@ function SacarTurno() {
       });
       await buscarHorarios(profesionalId, fecha); // el horario reservado desaparece de la grilla
       setReservaConfirmada(turno);
+      window.scrollTo({ top: 0, behavior: 'smooth' }); // la confirmación está arriba
     } catch (err) {
       if (err.estado === 409) {
         // Alguien lo reservó antes: actualizamos la grilla para que no vuelva a elegirlo
@@ -145,113 +156,116 @@ function SacarTurno() {
 
   return (
     <section className="sacar-turno">
-      {pacienteId && <Link to={`/pacientes/${pacienteId}`}>← Volver a la ficha</Link>}
-      <h2>Sacar turno</h2>
+      {pacienteId && <Link to={`/pacientes/${pacienteId}`} className="sacar-turno__volver">← Volver a la ficha</Link>}
+
+      <header className="encabezado-pagina">
+        <div>
+          <h1>Sacar turno</h1>
+          <p>Elegí la especialidad, el profesional, el día y el horario.</p>
+        </div>
+      </header>
 
       {pacienteId && (
-        <p className="aviso">
+        <p className="aviso sacar-turno__para">
           Turno para: <strong>{paciente ? `${paciente.usuario.nombre} (DNI ${paciente.dni})` : '…'}</strong>
         </p>
       )}
 
+      {/* ---------- Confirmación ---------- */}
+      {reservaConfirmada && (
+        <div className="tarjeta sacar-turno__confirmado" role="status">
+          <CircleCheck size={28} className="sacar-turno__check" aria-hidden="true" />
+          <div>
+            <h2>¡Turno reservado!</h2>
+            <p>
+              <strong>{formatearFechaHora(reservaConfirmada.inicio)} h</strong> · {reservaConfirmada.profesional.nombre} (
+              {reservaConfirmada.especialidad})
+            </p>
+            <p className="sacar-turno__correo">
+              {reservaConfirmada.emailEstado === 'enviado'
+                ? pacienteId
+                  ? 'Se le envió un correo de confirmación al paciente.'
+                  : 'Te enviamos un correo de confirmación.'
+                : pacienteId
+                  ? 'No se pudo enviar el correo: avisale al paciente por teléfono.'
+                  : 'No pudimos enviarte el correo, pero el turno quedó reservado.'}
+            </p>
+            <Link to={pacienteId ? `/pacientes/${pacienteId}` : '/turnos/mios'} className="boton-enlace boton-enlace--secundario boton-enlace--chico">
+              {pacienteId ? 'Volver a la ficha del paciente' : 'Ver mis turnos'}
+            </Link>
+          </div>
+        </div>
+      )}
+
+      {error && <p className="mensaje-error" role="alert">{error}</p>}
+
       <div className="sacar-turno__pasos">
-        <label>
-          1. Especialidad
-          <select value={especialidadId} onChange={manejarEspecialidad}>
-            <option value="">Elegí una especialidad</option>
-            {especialidades.map((e) => (
-              <option key={e.id} value={e.id}>{e.nombre}</option>
-            ))}
-          </select>
-        </label>
+        {/* ---------- Pasos 1 y 2 ---------- */}
+        <div className="tarjeta paso paso--ancho">
+          <div className="paso__dos-columnas">
+            <div className="paso__bloque">
+              <TituloPaso numero={1} titulo="Especialidad" completo={Boolean(especialidadId)} />
+              <select value={especialidadId} onChange={manejarEspecialidad} aria-label="Especialidad">
+                <option value="">Elegí una especialidad</option>
+                {especialidades.map((e) => (
+                  <option key={e.id} value={e.id}>{e.nombre}</option>
+                ))}
+              </select>
+            </div>
+            <div className="paso__bloque">
+              <TituloPaso numero={2} titulo="Profesional" completo={Boolean(profesionalId)} />
+              <select value={profesionalId} onChange={manejarProfesional} disabled={!especialidadId} aria-label="Profesional">
+                <option value="">{especialidadId ? 'Elegí un profesional' : 'Primero elegí la especialidad'}</option>
+                {profesionales.map((p) => (
+                  <option key={p.id} value={p.id}>{p.nombre} ({p.matricula})</option>
+                ))}
+              </select>
+            </div>
+          </div>
+        </div>
 
-        <label>
-          2. Profesional
-          <select value={profesionalId} onChange={manejarProfesional} disabled={!especialidadId}>
-            <option value="">Elegí un profesional</option>
-            {profesionales.map((p) => (
-              <option key={p.id} value={p.id}>{p.nombre} ({p.matricula})</option>
-            ))}
-          </select>
-        </label>
-
-        <div className="sacar-turno__paso">
-          <span className="sacar-turno__titulo-paso">3. Fecha</span>
-
-          {!profesionalElegido && <p className="sacar-turno__ayuda">Primero elegí un profesional.</p>}
-
+        {/* ---------- Paso 3: día ---------- */}
+        <div className="tarjeta paso">
+          <TituloPaso numero={3} titulo="Día" completo={Boolean(fecha)} />
+          {!profesionalElegido && <p className="paso__ayuda">Elegí un profesional para ver sus días de atención.</p>}
           {profesionalElegido && fechasDisponibles.length === 0 && (
-            <p className="sacar-turno__aviso">Este profesional no tiene días de atención cargados.</p>
+            <p className="aviso">Este profesional no tiene días disponibles por ahora.</p>
           )}
-
           {profesionalElegido && fechasDisponibles.length > 0 && (
             <>
-              <p className="sacar-turno__ayuda">
-                Atiende los {nombresDeDias(profesionalElegido.diasAtencion)}.
-              </p>
-                            <Calendario
-                key={profesionalId}
-                fechasHabilitadas={fechasDisponibles}
-                seleccionada={fecha}
-                onElegir={elegirFecha}
-              />
+              <p className="paso__ayuda">Atiende los {nombresDeDias(profesionalElegido.diasAtencion)}.</p>
+              <Calendario key={profesionalId} fechasHabilitadas={fechasDisponibles} seleccionada={fecha} onElegir={elegirFecha} />
             </>
           )}
         </div>
+
+        {/* ---------- Paso 4: horario y confirmación ---------- */}
+        <div className="tarjeta paso">
+          <TituloPaso numero={4} titulo="Horario" completo={Boolean(elegido)} />
+          {!fecha && <p className="paso__ayuda">Elegí un día en el calendario.</p>}
+          {cargando && <p className="paso__ayuda">Buscando horarios…</p>}
+          {horarios && horarios.length === 0 && <p className="aviso">No quedan horarios ese día. Probá otra fecha.</p>}
+          {horarios && horarios.length > 0 && (
+            <>
+              <p className="paso__ayuda">{formatearFechaLarga(fecha)}</p>
+              <GrillaHorarios horarios={horarios} elegido={elegido} onElegir={elegirHorario} />
+            </>
+          )}
+
+          {elegido && (
+            <div className="sacar-turno__resumen">
+              <p>
+                <strong>{formatearFechaLarga(fecha)}, {elegido.hora} h</strong>
+                <br />
+                {profesionalElegido?.nombre} · {especialidadElegida?.nombre}
+              </p>
+              <button type="button" onClick={confirmarReserva} disabled={reservando}>
+                {reservando ? 'Reservando…' : 'Confirmar turno'}
+              </button>
+            </div>
+          )}
+        </div>
       </div>
-
-      {reservaConfirmada && (
-        <div className="sacar-turno__confirmado" role="status">
-          <p>
-            <strong>¡Turno reservado!</strong>
-            <br />
-            {formatearFechaHora(reservaConfirmada.inicio)} h — {reservaConfirmada.profesional.nombre} (
-            {reservaConfirmada.especialidad})
-          </p>
-          {reservaConfirmada.emailEstado === 'enviado' ? (
-            <p>{pacienteId ? 'Se le envió un correo de confirmación al paciente.' : 'Te enviamos un correo de confirmación.'}</p>
-          ) : (
-            <p className="sacar-turno__aviso-correo">
-              {pacienteId
-                ? 'El turno quedó reservado, pero no se pudo enviar el correo. Avisale al paciente por teléfono.'
-                : 'Tu turno quedó reservado, pero no pudimos enviarte el correo de confirmación. Podés consultarlo cuando quieras en "Mis turnos".'}
-            </p>
-          )}
-          {pacienteId ? (
-            <Link to={`/pacientes/${pacienteId}`}>Volver a la ficha del paciente</Link>
-          ) : (
-            <Link to="/turnos/mios">Ver mis turnos</Link>
-          )}
-        </div>
-      )}
-
-      {error && <p className="sacar-turno__error" role="alert">{error}</p>}
-
-      {cargando && <p>Buscando horarios…</p>}
-
-      {horarios && horarios.length === 0 && (
-        <p className="sacar-turno__aviso">No quedan horarios disponibles ese día. Probá otra fecha.</p>
-      )}
-
-      {horarios && horarios.length > 0 && (
-        <>
-          <h3>4. Horarios disponibles — {formatearFechaLarga(fecha)}</h3>
-          <GrillaHorarios horarios={horarios} elegido={elegido} onElegir={elegirHorario} />
-        </>
-      )}
-
-      {elegido && (
-        <div className="sacar-turno__resumen">
-          <p>
-            <strong>Turno elegido:</strong> {formatearFechaLarga(fecha)}, {elegido.hora} h
-            <br />
-            {profesionalElegido?.nombre} — {especialidadElegida?.nombre}
-          </p>
-          <button type="button" onClick={confirmarReserva} disabled={reservando}>
-            {reservando ? 'Reservando…' : 'Confirmar reserva'}
-          </button>
-        </div>
-      )}
     </section>
   );
 }

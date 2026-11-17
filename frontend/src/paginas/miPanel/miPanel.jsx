@@ -10,23 +10,11 @@ import { listarPacientes } from '../../servicios/pacientes.js';
 import { fechaHoyArgentina, formatearHora } from '../../utilidades/fechas.js';
 import BarraProgreso from '../../componentes/barraProgreso/barraProgreso.jsx';
 import './miPanel.css';
+import BloqueFecha from '../../componentes/bloqueFecha/bloqueFecha.jsx';
 
-const ZONA = 'America/Argentina/Buenos_Aires';
 
-// Fecha en formato "calendario": LUN / 23
-function BloqueFecha({ instante }) {
-  const fecha = new Date(instante);
-  const dia = fecha.toLocaleDateString('es-AR', { weekday: 'short', timeZone: ZONA }).replace('.', '');
-  const numero = fecha.toLocaleDateString('es-AR', { day: 'numeric', timeZone: ZONA });
-  const mes = fecha.toLocaleDateString('es-AR', { month: 'short', timeZone: ZONA }).replace('.', '');
-  return (
-    <div className="bloque-fecha" aria-hidden="true">
-      <span>{dia}</span>
-      <strong>{numero}</strong>
-      <span>{mes}</span>
-    </div>
-  );
-}
+
+
 
 // Funciones de carga definidas FUERA de los componentes: así son estables para useDatos
 

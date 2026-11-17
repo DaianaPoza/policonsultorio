@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
+import { CalendarPlus, CalendarX } from 'lucide-react';
 import { listarMisTurnos, cancelarTurno } from '../../servicios/turnos.js';
-import { formatearFechaHora } from '../../utilidades/fechas.js';
+import { formatearFechaHora, formatearHora } from '../../utilidades/fechas.js';
+import BloqueFecha from '../../componentes/bloqueFecha/bloqueFecha.jsx';
 import './misTurnos.css';
 
 const NOMBRES_ESTADO = {
@@ -13,22 +15,22 @@ const NOMBRES_ESTADO = {
 
 function TarjetaTurno({ turno, onCancelar, cancelando }) {
   return (
-    <li className="tarjeta-turno">
-      <div>
-        <strong>{formatearFechaHora(turno.inicio)} h</strong>
-        <br />
-        {turno.profesional.nombre} — {turno.especialidad}
+    <li className="turno">
+      <BloqueFecha instante={turno.inicio} />
+      <div className="turno__texto">
+        <strong>{formatearHora(turno.inicio)} h · {turno.especialidad}</strong>
+        <span>{turno.profesional.nombre}</span>
       </div>
-      <span className={`tarjeta-turno__estado tarjeta-turno__estado--${turno.estado}`}>
-        {NOMBRES_ESTADO[turno.estado]}
-      </span>
-
-      {onCancelar && <Link to={`/turnos/${turno.id}/reprogramar`}>Reprogramar</Link>}
-
+      <span className={`estado estado--${turno.estado}`}>{NOMBRES_ESTADO[turno.estado]}</span>
       {onCancelar && (
-        <button type="button" className="tarjeta-turno__cancelar" onClick={() => onCancelar(turno)} disabled={cancelando}>
-          {cancelando ? 'Cancelando…' : 'Cancelar'}
-        </button>
+        <div className="turno__acciones">
+          <Link to={`/turnos/${turno.id}/reprogramar`} className="boton-enlace boton-enlace--secundario boton-enlace--chico">
+            Reprogramar
+          </Link>
+          <button type="button" className="boton-peligro boton-chico" onClick={() => onCancelar(turno)} disabled={cancelando}>
+            {cancelando ? 'Cancelando…' : 'Cancelar'}
+          </button>
+        </div>
       )}
     </li>
   );
@@ -74,32 +76,47 @@ function MisTurnos() {
 
   return (
     <section className="mis-turnos">
-      <h2>Mis turnos</h2>
-      {error && <p className="mis-turnos__error" role="alert">{error}</p>}
+      <header className="encabezado-pagina">
+        <div>
+          <h1>Mis turnos</h1>
+          <p>Podés reprogramar o cancelar tus turnos próximos.</p>
+        </div>
+        <Link to="/turnos/nuevo" className="boton-enlace">
+          <CalendarPlus size={18} aria-hidden="true" /> Sacar turno
+        </Link>
+      </header>
 
-      <h3>Próximos</h3>
-      {proximos.length === 0 ? (
-        <p>
-          No tenés turnos próximos. <Link to="/turnos/nuevo">Sacar un turno</Link>
-        </p>
-      ) : (
-        <ul className="mis-turnos__lista">
-          {proximos.map((t) => (
-            <TarjetaTurno key={t.id} turno={t} onCancelar={cancelar} cancelando={cancelandoId === t.id} />
-          ))}
-        </ul>
-      )}
+      {error && <p className="mensaje-error" role="alert">{error}</p>}
 
-      <h3>Historial</h3>
-      {historial.length === 0 ? (
-        <p>Todavía no hay turnos en tu historial.</p>
-      ) : (
-        <ul className="mis-turnos__lista">
-          {historial.map((t) => (
-            <TarjetaTurno key={t.id} turno={t} />
-          ))}
-        </ul>
-      )}
+      <div className="tarjeta mis-turnos__bloque">
+        <h2>Próximos</h2>
+        {proximos.length === 0 ? (
+          <div className="vacio">
+            <CalendarX size={32} aria-hidden="true" />
+            <p>No tenés turnos próximos.</p>
+            <Link to="/turnos/nuevo" className="boton-enlace boton-enlace--secundario">Sacar un turno</Link>
+          </div>
+        ) : (
+          <ul className="mis-turnos__lista">
+            {proximos.map((t) => (
+              <TarjetaTurno key={t.id} turno={t} onCancelar={cancelar} cancelando={cancelandoId === t.id} />
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <div className="tarjeta mis-turnos__bloque">
+        <h2>Historial</h2>
+        {historial.length === 0 ? (
+          <p className="mis-turnos__vacio">Todavía no hay turnos en tu historial.</p>
+        ) : (
+          <ul className="mis-turnos__lista mis-turnos__lista--historial">
+            {historial.map((t) => (
+              <TarjetaTurno key={t.id} turno={t} />
+            ))}
+          </ul>
+        )}
+      </div>
     </section>
   );
 }

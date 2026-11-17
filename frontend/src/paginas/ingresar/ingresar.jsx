@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router';
+import { Plus } from 'lucide-react';
 import { useSesion } from '../../contexto/sesion/sesionContexto.js';
 import './ingresar.css';
 
@@ -30,39 +31,47 @@ function Ingresar() {
 
   return (
     <section className="ingresar">
-      <h2>Ingresar</h2>
-      <form className="ingresar__formulario" onSubmit={manejarEnvio}>
-        <label>
-          Email
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            autoComplete="username"
-            required
-          />
-        </label>
-        <label>
-          Contraseña
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            autoComplete="current-password"
-            required
-          />
-        </label>
+      <div className="tarjeta ingresar__tarjeta">
+        <div className="ingresar__logo" aria-hidden="true">
+          <Plus size={22} strokeWidth={2.75} />
+        </div>
+        <h1>Ingresá a tu cuenta</h1>
+        <p className="ingresar__subtitulo">Turnos, cursos y tu historia clínica en un solo lugar.</p>
 
-        {error && <p className="ingresar__error" role="alert">{error}</p>}
+        <form className="ingresar__formulario" onSubmit={manejarEnvio}>
+          <label>
+            Email
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="username"
+              placeholder="nombre@ejemplo.com"
+              required
+            />
+          </label>
+          <label>
+            <span className="ingresar__etiqueta">
+              Contraseña
+              <Link to="/olvide-contrasena">¿La olvidaste?</Link>
+            </span>
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
+              required
+            />
+          </label>
 
-        <button type="submit" disabled={enviando}>
-          {enviando ? 'Ingresando…' : 'Ingresar'}
-        </button>
-      </form>
+          {error && <p className="mensaje-error" role="alert">{error}</p>}
+
+          <button type="submit" disabled={enviando}>
+            {enviando ? 'Ingresando…' : 'Ingresar'}
+          </button>
+        </form>
+      </div>
       <p className="ingresar__ayuda">¿No tenés cuenta? Solicitala en recepción.</p>
-            <p className="ingresar__ayuda">
-        <Link to="/olvide-contrasena">¿Olvidaste tu contraseña?</Link>
-      </p>
     </section>
   );
 }

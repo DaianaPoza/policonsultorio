@@ -1,14 +1,27 @@
+/* Horarios como "pastillas": blancas, y la elegida en azul */
 .grilla-horarios {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(82px, 1fr));
   gap: 0.5rem;
 }
 .grilla-horarios__boton {
-  background: #fff;
-  color: #1f4e79;
-  border: 1px solid #1f4e79;
+  min-height: 40px;
+  padding: 0;
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  border: 1px solid var(--color-borde-fuerte);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums; /* los números ocupan el mismo ancho: quedan alineados */
 }
-.grilla-horarios__boton--elegido {
-  background: #1f4e79;
+.grilla-horarios__boton:hover:not(:disabled) {
+  background: var(--color-primario-claro);
+  border-color: var(--color-primario);
+  color: var(--color-primario);
+}
+.grilla-horarios__boton--elegido,
+.grilla-horarios__boton--elegido:hover:not(:disabled) {
+  background: var(--color-primario);
+  border-color: var(--color-primario);
   color: #fff;
+  font-weight: 600;
 }
