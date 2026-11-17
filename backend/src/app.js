@@ -14,7 +14,7 @@ import rutasCursos from './rutas/cursos.js';
 import rutasBiblioteca from './rutas/biblioteca.js';
 import rutasEditorCursos from './rutas/editorCursos.js';
 import rutasGestionAgenda from './rutas/gestionAgenda.js';
-
+import rutasDemo from './rutas/demo.js';
 
 const app = express();
 
@@ -40,6 +40,7 @@ app.use('/api/biblioteca', rutasBiblioteca);
 app.use('/api/editor-cursos', rutasEditorCursos);
 app.use('/api/admin', rutasAdmin);
 app.use('/api/gestion-agenda', rutasGestionAgenda);
+app.use('/api/demo', rutasDemo);
 
 
 import rutasAdmin from './rutas/admin.js';

@@ -72,6 +72,9 @@ function Ingresar() {
         </form>
       </div>
       <p className="ingresar__ayuda">¿No tenés cuenta? Solicitala en recepción.</p>
+            <p className="ingresar__ayuda">
+        <a href="/#demo">¿Solo querés probarla? Entrá con una cuenta de demo</a>
+      </p>
     </section>
   );
 }

@@ -37,3 +37,8 @@ export function restablecerContrasena(token, newPassword) {
 export function cambiarContrasena(currentPassword, newPassword, revokeOtherSessions) {
   return pedirApi('/auth/change-password', enviar({ currentPassword, newPassword, revokeOtherSessions }));
 }
+
+
+// ----- Modo demo (Etapa 15C) -----
+export const estadoDemo = () => pedirApi('/demo');
+export const ingresarDemo = (rol) => pedirApi('/demo/ingresar', enviar({ rol }));
