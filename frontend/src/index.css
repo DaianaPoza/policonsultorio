@@ -1,28 +1,54 @@
 /* =========================================================
-   VARIABLES: el "sistema de diseño" de toda la aplicación.
-   Para cambiar un color en todo el sitio, se cambia acá.
+   SISTEMA DE DISEÑO (Etapa 15)
+   Todo el sitio toma colores, tamaños y espacios de acá.
+   Los nombres viejos (--color-primario, --color-borde...) se mantienen
+   para que las páginas existentes sigan funcionando.
    ========================================================= */
 :root {
-  --color-primario: #1f4e79;
-  --color-primario-claro: #e8f0f8;
-  --color-exito: #2e8b57;
-  --color-exito-claro: #e8f6ec;
-  --color-alerta: #8a5a00;
-  --color-alerta-claro: #fff8e1;
-  --color-error: #c0392b;
-  --color-error-claro: #fdeaea;
-  --color-texto: #222;
-  --color-texto-suave: #555;
-  --color-borde: #ddd;
+  /* Colores base */
+  --color-primario: #1f5f99;
+  --color-primario-hover: #184d7d;
+  --color-primario-claro: #eaf1f8;
+  --color-exito: #1e7a46;
+  --color-exito-claro: #e9f6ee;
+  --color-alerta: #a85d00;
+  --color-alerta-claro: #fff5e6;
+  --color-error: #b42318;
+  --color-error-claro: #fdeeec;
+  --color-texto: #1d2433;
+  --color-texto-suave: #5f6b7a;
+  --color-texto-tenue: #8a94a3;
+  --color-borde: #e6e8ec;
+  --color-borde-fuerte: #d5d9df;
   --color-fondo: #f6f7f9;
-  --color-superficie: #fff;
-  --color-foco: #f0a500;
+  --color-superficie: #ffffff;
+  --color-foco: #1f5f99;
 
-  --radio: 8px;
-  --sombra: 0 1px 3px rgba(0, 0, 0, 0.08);
-  --espacio: 1rem;
-  --ancho-maximo: 1100px;
-  --fuente: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* Un color por área: ayuda a reconocer cada función de un vistazo */
+  --area-inicio: #1d2433;
+  --area-inicio-claro: #eef0f3;
+  --area-turnos: #1f5f99;
+  --area-turnos-claro: #eaf1f8;
+  --area-cursos: #6d4bc3;
+  --area-cursos-claro: #f1edfb;
+  --area-salud: #0f7a6f;
+  --area-salud-claro: #e6f5f3;
+  --area-gestion: #a85d00;
+  --area-gestion-claro: #fff5e6;
+
+  /* Forma y profundidad */
+  --radio: 12px;
+  --radio-chico: 8px;
+  --sombra: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --sombra-media: 0 6px 20px rgba(16, 24, 40, 0.08);
+
+  /* Medidas */
+  --espacio: 1.5rem;
+  --ancho-maximo: 1120px;
+  --alto-encabezado: 64px;
+  --ancho-lateral: 240px;
+  --alto-control: 40px;
+  --fuente: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
 /* ===================== Base ===================== */
@@ -32,65 +58,136 @@
   box-sizing: border-box;
 }
 
+/* 93.75% = 15px. Todas las medidas en "rem" se achican en proporción:
+   la página se ve más liviana y entra más información sin amontonarse. */
+html {
+  font-size: 93.75%;
+}
+
 body {
   margin: 0;
   font-family: var(--fuente);
   color: var(--color-texto);
   background: var(--color-fondo);
-  line-height: 1.5;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
 }
 
-h1, h2, h3, h4 { line-height: 1.25; }
-/* clamp(mínimo, ideal, máximo): el título se adapta al ancho de la pantalla */
-h1 { font-size: clamp(1.6rem, 4vw, 2.2rem); }
-h2 { font-size: clamp(1.35rem, 3.2vw, 1.75rem); }
+h1, h2, h3, h4 {
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--color-texto);
+}
+h1 { font-size: 1.6rem; font-weight: 700; margin: 0 0 0.5rem; }
+h2 { font-size: 1.25rem; font-weight: 600; margin: 0 0 0.5rem; }
+h3 { font-size: 1.05rem; font-weight: 600; margin: 0 0 0.4rem; }
 
-a { color: var(--color-primario); }
+a {
+  color: var(--color-primario);
+  font-weight: 500;
+  text-underline-offset: 3px;
+}
+a:hover { color: var(--color-primario-hover); }
 img { max-width: 100%; height: auto; }
+strong { font-weight: 600; }
 
+/* Contenido principal */
 .contenedor {
   max-width: var(--ancho-maximo);
   margin: 0 auto;
-  padding: 1.5rem 1rem 3rem;
+  padding: 2.5rem 1.5rem 4rem;
 }
 
 /* ===================== Formularios ===================== */
-input,
+input:not([type='checkbox']):not([type='radio']):not([type='range']),
 select,
 textarea {
   font: inherit;
+  font-size: 0.95rem;
   max-width: 100%;
-  padding: 0.55rem 0.65rem;
-  border: 1px solid #bbb;
-  border-radius: 6px;
-  background: #fff;
+  min-height: var(--alto-control);
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: var(--radio-chico);
+  background: var(--color-superficie);
   color: inherit;
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
-textarea { width: 100%; resize: vertical; }
+textarea { width: 100%; resize: vertical; line-height: 1.5; }
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--color-primario);
+  box-shadow: 0 0 0 3px var(--color-primario-claro);
+}
+input[aria-invalid='true'],
+textarea[aria-invalid='true'] { border-color: var(--color-error); }
+input::placeholder,
+textarea::placeholder { color: var(--color-texto-tenue); }
+input[type='checkbox'],
+input[type='radio'] { accent-color: var(--color-primario); width: 1rem; height: 1rem; }
 
+label { font-size: 0.9rem; }
+
+/* ===================== Botones ===================== */
+/* Por defecto, un botón es la ACCIÓN PRINCIPAL (azul) */
 button {
   font: inherit;
-  padding: 0.55rem 1rem;
-  border: none;
-  border-radius: 6px;
-  background: var(--color-exito);
+  font-size: 0.92rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: var(--alto-control);
+  padding: 0 1.1rem;
+  border: 1px solid transparent;
+  border-radius: var(--radio-chico);
+  background: var(--color-primario);
   color: #fff;
   cursor: pointer;
-  min-height: 44px; /* tamaño mínimo cómodo para tocar con el dedo */
+  transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
 }
-button:hover:not(:disabled) { filter: brightness(0.95); }
-button:disabled { opacity: 0.6; cursor: not-allowed; }
+button:hover:not(:disabled) { background: var(--color-primario-hover); }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Acción secundaria: blanco con borde */
+.boton-secundario {
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  border-color: var(--color-borde-fuerte);
+}
+.boton-secundario:hover:not(:disabled) { background: var(--color-fondo); }
+
+/* Acción peligrosa (eliminar, desactivar): roja pero sin gritar */
+.boton-peligro {
+  background: var(--color-superficie);
+  color: var(--color-error);
+  border-color: #f1c4be;
+}
+.boton-peligro:hover:not(:disabled) { background: var(--color-error-claro); }
+
+/* Botón con aspecto de enlace */
+.boton-texto {
+  background: transparent;
+  color: var(--color-primario);
+  padding: 0 0.5rem;
+}
+.boton-texto:hover:not(:disabled) { background: var(--color-primario-claro); }
+
+/* En pantallas táctiles, todo un poco más alto para el dedo */
+@media (pointer: coarse) {
+  :root { --alto-control: 44px; }
+}
 
 /* Contorno visible al navegar con teclado (accesibilidad) */
 :focus-visible {
-  outline: 3px solid var(--color-foco);
+  outline: 2px solid var(--color-foco);
   outline-offset: 2px;
 }
 
-/* ===================== Clases reutilizables ===================== */
-.boton-secundario { background: #6b7280; }
-.boton-peligro { background: var(--color-error); }
-
+/* ===================== Tarjetas ===================== */
 .tarjeta {
   background: var(--color-superficie);
   border: 1px solid var(--color-borde);
@@ -99,19 +196,90 @@ button:disabled { opacity: 0.6; cursor: not-allowed; }
   box-shadow: var(--sombra);
 }
 
-.aviso { color: var(--color-alerta); font-size: 0.9rem; }
-
-.mensaje-ok {
-  background: var(--color-exito-claro);
-  border: 1px solid var(--color-exito);
-  padding: 0.6rem 0.8rem;
-  border-radius: 6px;
+/* ===================== Mensajes ===================== */
+.mensaje-ok,
+.mensaje-error,
+.aviso {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radio-chico);
+  font-size: 0.92rem;
 }
-.mensaje-error {
-  background: var(--color-error-claro);
-  border: 1px solid var(--color-error);
-  padding: 0.6rem 0.8rem;
-  border-radius: 6px;
+.mensaje-ok { background: var(--color-exito-claro); color: #14532d; }
+.mensaje-error { background: var(--color-error-claro); color: #7a1a12; }
+.aviso { background: var(--color-alerta-claro); color: #6b3d00; }
+.mensaje-ok p,
+.mensaje-error p { margin: 0.25rem 0; }
+
+/* Error debajo de un campo */
+.campo-error { color: var(--color-error); font-size: 0.82rem; font-weight: 500; }
+
+/* ===================== Insignias (estados) ===================== */
+.insignia,
+.estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  background: var(--color-fondo);
+  color: var(--color-texto-suave);
+  white-space: nowrap;
+}
+.insignia::before,
+.estado::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.insignia--info, .estado--reservado { background: var(--color-primario-claro); color: var(--color-primario); }
+.insignia--ok, .estado--publicado, .estado--atendido, .estado--activa { background: var(--color-exito-claro); color: var(--color-exito); }
+.insignia--aviso, .estado--pendiente_pago, .estado--ausente { background: var(--color-alerta-claro); color: var(--color-alerta); }
+.insignia--peligro, .estado--cancelado, .estado--cancelada, .estado--archivado { background: var(--color-error-claro); color: var(--color-error); }
+
+/* ===================== Tablas ===================== */
+table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+th {
+  text-align: left;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-texto-tenue);
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--color-borde);
+}
+td { padding: 0.85rem 1rem; border-bottom: 1px solid var(--color-borde); }
+tbody tr:hover { background: #fafbfc; }
+
+/* ===================== Utilidades ===================== */
+/* Visible solo para lectores de pantalla */
+.solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Etiqueta chica en mayúsculas sobre una sección */
+.etiqueta-seccion {
+  margin: 0 0 0.75rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-texto-tenue);
+}
+
+@media (max-width: 640px) {
+  .contenedor { padding: 1.5rem 1rem 3rem; }
+  :root { --espacio: 1.15rem; }
 }
 
 /* Si la persona pidió menos animaciones en su sistema, las respetamos */

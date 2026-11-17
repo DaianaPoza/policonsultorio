@@ -1,13 +1,34 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router';
+import { House, LogOut, Menu, Plus, X } from 'lucide-react';
 import { useSesion } from '../../contexto/sesion/sesionContexto.js';
 import { MENU_POR_ROL, NOMBRES_ROL } from '../../utilidades/menu.js';
 import './encabezado.css';
 
+// "Dra. Carla Pérez" → "CP"
+function iniciales(nombre) {
+  return nombre
+    .replace(/^(Dr|Dra|Lic)\.\s*/i, '')
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((parte) => parte[0])
+    .join('')
+    .toUpperCase();
+}
+
 function Encabezado() {
   const { usuario, salir, rolActivo, setRolActivo } = useSesion();
   const navegar = useNavigate();
-  const [abierto, setAbierto] = useState(false); // menú desplegado en celular
+  const [abierto, setAbierto] = useState(false); // menú lateral desplegado (celular)
+
+  // Escape cierra el menú en celular
+  useEffect(() => {
+    if (!abierto) return;
+    const alPresionar = (e) => e.key === 'Escape' && setAbierto(false);
+    document.addEventListener('keydown', alPresionar);
+    return () => document.removeEventListener('keydown', alPresionar);
+  }, [abierto]);
 
   function cerrarMenu() {
     setAbierto(false);
@@ -28,14 +49,11 @@ function Encabezado() {
   const enlaces = rolActivo ? MENU_POR_ROL[rolActivo] : [];
 
   return (
-    <header className="encabezado">
-      <div className="encabezado__interior">
-        <div className="encabezado__barra">
-          <Link to="/" className="encabezado__marca" onClick={cerrarMenu}>
-            Policonsultorio <span>(prueba)</span>
-          </Link>
-
-          {usuario ? (
+    <>
+      {/* ---------- Barra superior ---------- */}
+      <header className="encabezado">
+        <div className="encabezado__interior">
+          {usuario && (
             <button
               type="button"
               className="encabezado__hamburguesa"
@@ -44,58 +62,86 @@ function Encabezado() {
               aria-label={abierto ? 'Cerrar menú' : 'Abrir menú'}
               onClick={() => setAbierto(!abierto)}
             >
-              {abierto ? '✕' : '☰'}
+              {abierto ? <X size={22} /> : <Menu size={22} />}
             </button>
-                   ) : (
-            <div className="encabezado__visitante">
-              <Link to="/biblioteca">Biblioteca</Link>
-              <Link to="/ingresar" className="encabezado__ingresar">Ingresar</Link>
+          )}
+
+          <Link to="/" className="marca" onClick={cerrarMenu}>
+            <span className="marca__logo" aria-hidden="true">
+              <Plus size={18} strokeWidth={2.75} />
+            </span>
+            <span className="marca__nombre">Policonsultorio</span>
+            <span className="marca__demo">demo</span>
+          </Link>
+
+          {usuario ? (
+            <div className="encabezado__usuario">
+              <span className="encabezado__avatar" aria-hidden="true">{iniciales(usuario.nombre)}</span>
+              <span className="encabezado__nombre">
+                {usuario.nombre}
+                <small>{NOMBRES_ROL[rolActivo]}</small>
+              </span>
+              <button type="button" className="encabezado__salir" onClick={manejarSalir}>
+                <LogOut size={18} aria-hidden="true" />
+                <span>Salir</span>
+              </button>
             </div>
+          ) : (
+            <nav className="encabezado__visitante" aria-label="Menú">
+              <NavLink to="/biblioteca">Biblioteca</NavLink>
+              <Link to="/ingresar" className="encabezado__ingresar">Ingresar</Link>
+            </nav>
           )}
         </div>
+      </header>
 
-        {usuario && (
-          <nav
-            id="menu-principal"
-            className={`encabezado__menu ${abierto ? 'encabezado__menu--abierto' : ''}`}
-            aria-label="Menú principal"
-          >
+      {/* ---------- Menú lateral (solo con sesión) ---------- */}
+      {usuario && (
+        <>
+          <div
+            className={`lateral__fondo ${abierto ? 'lateral__fondo--visible' : ''}`}
+            onClick={cerrarMenu}
+            aria-hidden="true"
+          />
+          <aside id="menu-principal" className={`lateral ${abierto ? 'lateral--abierto' : ''}`} aria-label="Menú principal">
             {usuario.roles.length > 1 && (
-              <div className="encabezado__roles" role="group" aria-label="Ver como">
-                <span>Ver como:</span>
-                {usuario.roles.map((rol) => (
-                  <button
-                    key={rol}
-                    type="button"
-                    className={`encabezado__rol ${rol === rolActivo ? 'encabezado__rol--activo' : ''}`}
-                    aria-pressed={rol === rolActivo}
-                    onClick={() => elegirRol(rol)}
-                  >
-                    {NOMBRES_ROL[rol]}
-                  </button>
-                ))}
-              </div>
+              <label className="lateral__roles">
+                Ver como
+                <select value={rolActivo} onChange={(e) => elegirRol(e.target.value)}>
+                  {usuario.roles.map((rol) => (
+                    <option key={rol} value={rol}>{NOMBRES_ROL[rol]}</option>
+                  ))}
+                </select>
+              </label>
             )}
 
-            <ul className="encabezado__enlaces">
-              <li>
-                <NavLink to="/mi-panel" end onClick={cerrarMenu}>Mi panel</NavLink>
-              </li>
-              {enlaces.map((enlace) => (
-                <li key={enlace.a}>
-                  <NavLink to={enlace.a} end onClick={cerrarMenu}>{enlace.texto}</NavLink>
+            <nav>
+              <ul className="lateral__enlaces">
+                <li>
+                  <NavLink to="/mi-panel" end onClick={cerrarMenu} className="lateral__enlace lateral__enlace--inicio">
+                    <House size={18} aria-hidden="true" />
+                    Inicio
+                  </NavLink>
                 </li>
-              ))}
-            </ul>
+                {enlaces.map((enlace) => {
+                  const Icono = enlace.icono;
+                  return (
+                    <li key={enlace.a}>
+                      <NavLink to={enlace.a} end onClick={cerrarMenu} className={`lateral__enlace lateral__enlace--${enlace.area}`}>
+                        <Icono size={18} aria-hidden="true" />
+                        {enlace.texto}
+                      </NavLink>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
 
-            <div className="encabezado__usuario">
-              <span>{usuario.nombre}</span>
-              <button type="button" className="encabezado__salir" onClick={manejarSalir}>Salir</button>
-            </div>
-          </nav>
-        )}
-      </div>
-    </header>
+            <p className="lateral__pie">Datos ficticios · No apto para uso clínico</p>
+          </aside>
+        </>
+      )}
+    </>
   );
 }
 
