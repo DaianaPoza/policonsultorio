@@ -1,33 +1,50 @@
-.mi-agenda { max-width: 720px; }
-.mi-agenda__navegacion { display: flex; gap: 0.5rem; flex-wrap: wrap; }
-.mi-agenda__fecha { text-transform: capitalize; }
-.mi-agenda__error { color: #c0392b; }
-.mi-agenda__lista { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 0.75rem; }
+.mi-agenda { max-width: 900px; display: flex; flex-direction: column; gap: 1.5rem; }
+.mi-agenda .encabezado-pagina { margin-bottom: 0; }
+.mi-agenda__fecha:first-letter { text-transform: uppercase; }
+.mi-agenda__navegacion { display: flex; gap: 0.4rem; }
+.mi-agenda__navegacion button { padding: 0 0.75rem; }
+.mi-agenda__cargando { margin: 0; color: var(--color-texto-tenue); }
 
+/* Resumen: cuatro números grandes */
+.mi-agenda__resumen {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  background: var(--color-borde); /* el "gap" de 1px se ve como línea divisoria */
+}
+.mi-agenda__resumen div { display: flex; flex-direction: column; padding: 1rem 1.25rem; background: var(--color-superficie); }
+.mi-agenda__resumen strong { font-size: 1.6rem; line-height: 1.1; }
+.mi-agenda__resumen span { font-size: 0.82rem; color: var(--color-texto-suave); }
+
+.mi-agenda__lista-tarjeta { padding: 0.5rem 1.5rem; }
+.mi-agenda__lista { list-style: none; margin: 0; padding: 0; }
+
+/* Cada turno: hora | paciente | estado | acciones. La línea de color a la izquierda indica el estado */
 .turno-agenda {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem 1rem;
-  padding: 0.75rem 1rem;
-  border: 1px solid #ddd;
-  border-left: 6px solid #1f4e79;
-  border-radius: 8px;
-  background: #fff;
+  gap: 0.75rem 1.25rem;
+  padding: 1.1rem 0 1.1rem 1rem;
+  border-top: 1px solid var(--color-borde);
+  border-left: 3px solid var(--color-primario);
+  margin-left: -1rem;
 }
-.turno-agenda--cancelado { opacity: 0.6; border-left-color: #c0392b; }
-.turno-agenda--atendido { border-left-color: #2e8b57; }
-.turno-agenda--ausente { border-left-color: #8a5a00; }
+.turno-agenda:first-child { border-top: 0; }
+.turno-agenda--atendido { border-left-color: var(--color-exito); }
+.turno-agenda--ausente { border-left-color: var(--color-alerta); }
+.turno-agenda--cancelado { border-left-color: var(--color-borde-fuerte); opacity: 0.55; }
 
-.turno-agenda__hora { font-size: 1.25rem; font-weight: bold; min-width: 3.5rem; }
-.turno-agenda__paciente { flex: 1; min-width: 180px; }
-.turno-agenda__estado { padding: 0.15rem 0.6rem; border-radius: 999px; font-size: 0.85rem; border: 1px solid currentColor; }
-.turno-agenda__estado--reservado { color: #1f4e79; }
-.turno-agenda__estado--cancelado { color: #c0392b; }
-.turno-agenda__estado--atendido { color: #2e8b57; }
-.turno-agenda__estado--ausente { color: #8a5a00; }
-.turno-agenda__acciones { display: flex; gap: 0.5rem; }
-.turno-agenda__ausente { background: #8a5a00; }
+.turno-agenda__hora { font-size: 1.1rem; font-weight: 700; min-width: 3.5rem; font-variant-numeric: tabular-nums; }
+.turno-agenda__paciente { flex: 1; min-width: 180px; display: flex; flex-direction: column; }
+.turno-agenda__paciente span { font-size: 0.86rem; color: var(--color-texto-suave); }
+.turno-agenda__acciones { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 
-
-.turno-agenda__historia { font-weight: bold; }
+@media (max-width: 640px) {
+  .mi-agenda__resumen { grid-template-columns: repeat(2, 1fr); }
+  .mi-agenda__lista-tarjeta { padding: 0.25rem 1rem; }
+  .turno-agenda__acciones { width: 100%; padding-left: calc(3.5rem + 1.25rem); }
+}

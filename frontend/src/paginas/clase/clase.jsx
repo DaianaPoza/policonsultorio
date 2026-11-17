@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
+import { Check, CircleCheck, Lock, Play, SquarePen } from 'lucide-react';
 import { obtenerClase, completarClase, entregarActividad } from '../../servicios/cursos.js';
 import { useSesion } from '../../contexto/sesion/sesionContexto.js';
 import { tieneRol } from '../../utilidades/roles.js';
@@ -40,8 +41,8 @@ function FormularioEntrega({ actividad, onEntregada }) {
       {devolucion && (
         <div className={`entrega__devolucion entrega__devolucion--${devolucion.resultado}`}>
           <p className="entrega__devolucion-titulo">
-            <strong>Devolución: {NOMBRES_RESULTADO[devolucion.resultado]}</strong> · {devolucion.profesional} ·{' '}
-            {formatearFechaHora(devolucion.actualizadaEn)} h
+            <span className={`insignia ${aprobada ? 'insignia--ok' : 'insignia--aviso'}`}>{NOMBRES_RESULTADO[devolucion.resultado]}</span>
+            <span>{devolucion.profesional} · {formatearFechaHora(devolucion.actualizadaEn)} h</span>
           </p>
           <p className="entrega__devolucion-texto">{devolucion.comentario}</p>
         </div>
@@ -55,17 +56,16 @@ function FormularioEntrega({ actividad, onEntregada }) {
       ) : (
         <form className="entrega__formulario" onSubmit={manejarEnvio} noValidate>
           <textarea
-            rows={4}
+            rows={5}
             value={respuesta}
             onChange={(e) => setRespuesta(e.target.value)}
             placeholder="Escribí tu respuesta"
+            aria-label="Tu respuesta"
           />
-          {entrega && (
-            <p className="entrega__info">Última entrega: {formatearFechaHora(entrega.actualizadaEn)} h</p>
-          )}
-          {error && <p className="entrega__error">{error}</p>}
-          {ok && <p className="entrega__ok">{ok}</p>}
-          <button type="submit" disabled={enviando}>
+          {entrega && <p className="entrega__info">Última entrega: {formatearFechaHora(entrega.actualizadaEn)} h</p>}
+          {error && <p className="mensaje-error">{error}</p>}
+          {ok && <p className="mensaje-ok">{ok}</p>}
+          <button type="submit" disabled={enviando || !respuesta.trim()}>
             {enviando ? 'Enviando…' : entrega ? 'Actualizar respuesta' : 'Entregar'}
           </button>
         </form>
@@ -107,9 +107,12 @@ function Clase() {
   if (cargando) return <p>Cargando clase…</p>;
   if (!clase) {
     return (
-      <section>
-        <h2>No podés acceder a esta clase</h2>
-        <p className="clase__error">{error}</p>
+      <section className="clase">
+        <div className="tarjeta vacio">
+          <Lock size={32} aria-hidden="true" />
+          <h1 className="clase__sin-acceso">No podés acceder a esta clase</h1>
+          <p>{error}</p>
+        </div>
       </section>
     );
   }
@@ -118,25 +121,37 @@ function Clase() {
 
   return (
     <section className="clase">
-      <Link to={`/cursos/${clase.curso.id}`}>← {clase.curso.titulo}</Link>
-      <p className="clase__modulo">{clase.modulo}</p>
-      <h2>{clase.titulo}</h2>
+      <Link to={`/cursos/${clase.curso.id}`} className="clase__volver">← {clase.curso.titulo}</Link>
 
-      {error && <p className="clase__error" role="alert">{error}</p>}
+      <header className="encabezado-pagina">
+        <div>
+          <p className="etiqueta-seccion">{clase.modulo}</p>
+          <h1>{clase.titulo}</h1>
+        </div>
+        {esPaciente && clase.completada && (
+          <span className="insignia insignia--ok">Completada</span>
+        )}
+      </header>
 
-      <p className="clase__contenido">{clase.contenido}</p>
+      {error && <p className="mensaje-error" role="alert">{error}</p>}
 
-      {clase.videoUrl && (
-        <p>
-          <a href={clase.videoUrl} target="_blank" rel="noopener noreferrer">Ver video de la clase ↗</a>
-        </p>
-      )}
+      <article className="tarjeta clase__contenido">
+        {clase.contenido ? <p>{clase.contenido}</p> : <p className="clase__sin-contenido">Esta clase todavía no tiene contenido.</p>}
+        {clase.videoUrl && (
+          <a href={clase.videoUrl} target="_blank" rel="noopener noreferrer" className="boton-enlace boton-enlace--secundario clase__video">
+            <Play size={16} aria-hidden="true" /> Ver video de la clase
+          </a>
+        )}
+      </article>
 
       {clase.actividades.length > 0 && (
         <div className="clase__actividades">
-          <h3>Actividad</h3>
           {clase.actividades.map((a) => (
-            <div key={a.id} className="clase__actividad">
+            <div key={a.id} className="tarjeta clase__actividad">
+              <p className="clase__actividad-titulo">
+                <span className="clase__actividad-icono" aria-hidden="true"><SquarePen size={18} /></span>
+                Actividad
+              </p>
               <p className="clase__consigna">{a.consigna}</p>
               {esPaciente && <FormularioEntrega actividad={a} onEntregada={registrarEntrega} />}
             </div>
@@ -147,9 +162,13 @@ function Clase() {
       {esPaciente && (
         <div className="clase__completar">
           {clase.completada ? (
-            <span className="clase__completada">✓ Clase completada</span>
+            <p className="clase__completada">
+              <CircleCheck size={20} aria-hidden="true" /> Clase completada
+            </p>
           ) : (
-            <button type="button" onClick={marcarCompletada}>Marcar como completada</button>
+            <button type="button" onClick={marcarCompletada}>
+              <Check size={18} aria-hidden="true" /> Marcar como completada
+            </button>
           )}
         </div>
       )}

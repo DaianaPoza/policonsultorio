@@ -1,9 +1,26 @@
-.mis-cursos { max-width: 720px; }
-.mis-cursos__error { color: #c0392b; }
-.mis-cursos__lista { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 1rem; }
-.tarjeta-curso { padding: 1rem; border: 1px solid #ddd; border-radius: 8px; background: #fff; }
-.tarjeta-curso h3, .tarjeta-curso h4 { margin: 0 0 0.25rem; }
-.tarjeta-curso--disponible { background: #f7f7f7; }
-.tarjeta-curso__entrar { font-weight: bold; }
-.tarjeta-curso__pendiente { background: #fff8e1; border: 1px solid #e0b000; padding: 0.5rem 0.75rem; border-radius: 6px; }
-.tarjeta-curso__detalle { color: #555; font-size: 0.9rem; margin: 0.25rem 0; }
+.mis-cursos { max-width: 960px; }
+.mis-cursos__disponibles { margin-top: 2.5rem; }
+
+.mis-cursos__grilla {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.25rem;
+}
+
+.tarjeta-curso { display: flex; flex-direction: column; gap: 0.5rem; }
+.tarjeta-curso h2 { margin: 0; font-size: 1.05rem; }
+.tarjeta-curso__icono {
+  width: 40px; height: 40px; margin-bottom: 0.5rem;
+  display: grid; place-items: center; border-radius: 10px;
+  background: var(--area-cursos-claro); color: var(--area-cursos);
+}
+.tarjeta-curso__descripcion { margin: 0; color: var(--color-texto-suave); font-size: 0.9rem; }
+.tarjeta-curso__detalle { margin: 0; font-size: 0.88rem; color: var(--color-texto-suave); }
+/* "margin-top: auto" empuja el pie al fondo: todas las tarjetas quedan alineadas abajo */
+.tarjeta-curso__pie { margin-top: auto; padding-top: 0.75rem; display: flex; flex-direction: column; gap: 0.75rem; }
+.tarjeta-curso__entrar { align-self: flex-start; background: var(--area-cursos); }
+.tarjeta-curso__entrar:hover { background: #5a3ba8; }
+.tarjeta-curso--disponible { background: #fbfbfc; box-shadow: none; }

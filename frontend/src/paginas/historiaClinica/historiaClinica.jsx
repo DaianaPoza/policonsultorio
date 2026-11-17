@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams, useSearchParams, Link } from 'react-router';
+import { Plus, TriangleAlert } from 'lucide-react';
 import {
   obtenerHistoria,
   crearRegistro,
@@ -15,6 +16,9 @@ import './historiaClinica.css';
 
 const TIPOS = { alergia: 'Alergia', medicacion: 'Medicación', antecedente: 'Antecedente' };
 const ORIGENES = { paciente: 'Referido por el paciente', profesional: 'Registrado por profesional' };
+
+// "Ana Martínez" → "AM"
+const iniciales = (nombre) => nombre.split(' ').filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase();
 
 // ---------- Formulario para agregar un dato relevante ----------
 function FormularioDato({ onGuardar, onCancelar }) {
@@ -40,19 +44,21 @@ function FormularioDato({ onGuardar, onCancelar }) {
 
   return (
     <form className="historia__formulario-dato" onSubmit={manejarEnvio} noValidate>
-      <select name="tipo" value={valores.tipo} onChange={manejarCambio}>
+      <select name="tipo" value={valores.tipo} onChange={manejarCambio} aria-label="Tipo">
         <option value="alergia">Alergia</option>
         <option value="medicacion">Medicación</option>
         <option value="antecedente">Antecedente</option>
       </select>
-      <input name="descripcion" placeholder="Descripción" value={valores.descripcion} onChange={manejarCambio} />
-      <select name="origen" value={valores.origen} onChange={manejarCambio}>
+      <input name="descripcion" placeholder="Descripción" value={valores.descripcion} onChange={manejarCambio} aria-label="Descripción" />
+      <select name="origen" value={valores.origen} onChange={manejarCambio} aria-label="Origen">
         <option value="paciente">Referido por el paciente</option>
         <option value="profesional">Registrado por profesional</option>
       </select>
-      <button type="submit" disabled={guardando}>Agregar</button>
-      <button type="button" className="historia__boton-secundario" onClick={onCancelar}>Cancelar</button>
-      {error && <p className="historia__error">{error}</p>}
+      <div className="historia__botones">
+        <button type="submit" disabled={guardando}>Agregar</button>
+        <button type="button" className="boton-secundario" onClick={onCancelar}>Cancelar</button>
+      </div>
+      {error && <p className="mensaje-error historia__error-formulario">{error}</p>}
     </form>
   );
 }
@@ -63,9 +69,12 @@ function TarjetaRegistro({ registro, original, esMio, onEditar, onFirmar, onEnme
   return (
     <article className={`registro registro--${registro.estado}`}>
       <header className="registro__encabezado">
-        <strong>{formatearFechaHora(registro.creadoEn)} h · {registro.profesional.nombre}</strong>
-        <span className={`registro__estado registro__estado--${registro.estado}`}>
-          {esBorrador ? 'Borrador (solo lo ves vos)' : `Firmado ${formatearFechaHora(registro.firmadoEn)} h`}
+        <div>
+          <strong>{formatearFechaHora(registro.creadoEn)} h</strong>
+          <span className="registro__autor">{registro.profesional.nombre}</span>
+        </div>
+        <span className={`insignia ${esBorrador ? 'insignia--aviso' : 'insignia--ok'}`}>
+          {esBorrador ? 'Borrador · solo lo ves vos' : `Firmado ${formatearFechaHora(registro.firmadoEn)} h`}
         </span>
       </header>
 
@@ -94,19 +103,21 @@ function TarjetaRegistro({ registro, original, esMio, onEditar, onFirmar, onEnme
         )}
       </dl>
 
-      <div className="registro__acciones">
-        {esBorrador && esMio && (
-          <>
-            <button type="button" onClick={() => onEditar(registro)}>Editar</button>
-            <button type="button" className="registro__firmar" onClick={() => onFirmar(registro)}>Firmar</button>
-          </>
-        )}
-        {!esBorrador && (
-          <button type="button" className="historia__boton-secundario" onClick={() => onEnmendar(registro)}>
-            Enmendar
-          </button>
-        )}
-      </div>
+      {(esBorrador ? esMio : true) && (
+        <div className="registro__acciones">
+          {esBorrador && esMio && (
+            <>
+              <button type="button" className="boton-secundario boton-chico" onClick={() => onEditar(registro)}>Editar</button>
+              <button type="button" className="boton-chico" onClick={() => onFirmar(registro)}>Firmar</button>
+            </>
+          )}
+          {!esBorrador && (
+            <button type="button" className="boton-texto boton-chico" onClick={() => onEnmendar(registro)}>
+              Agregar enmienda
+            </button>
+          )}
+        </div>
+      )}
     </article>
   );
 }
@@ -191,44 +202,65 @@ function HistoriaClinica() {
   }
 
   if (cargando) return <p>Cargando historia clínica…</p>;
-  if (!historia) return <p className="historia__error">{error}</p>;
+  if (!historia) return <p className="mensaje-error">{error}</p>;
 
   const { paciente, datos, registros, miProfesionalId } = historia;
   const turnoYaRegistrado = turnoId && registros.some((r) => r.turnoId === turnoId);
   const turnoDisponible = turnoId && !turnoYaRegistrado;
+  const alergias = datos.filter((d) => d.tipo === 'alergia');
 
   return (
     <section className="historia">
-      <Link to="/agenda">← Volver a mi agenda</Link>
-      <h2>Historia clínica</h2>
-      <p className="historia__paciente">
-        <strong>{paciente.nombre}</strong> · DNI {paciente.dni} · {calcularEdad(paciente.fechaNacimiento)} años
-      </p>
+      <Link to="/agenda" className="historia__volver">← Volver a mi agenda</Link>
 
-      {mensaje && <p className="historia__mensaje" role="status">{mensaje}</p>}
-      {error && <p className="historia__error" role="alert">{error}</p>}
+      {/* ----- Paciente ----- */}
+      <header className="tarjeta historia__paciente">
+        <span className="historia__avatar" aria-hidden="true">{iniciales(paciente.nombre)}</span>
+        <div>
+          <p className="etiqueta-seccion">Historia clínica</p>
+          <h1>{paciente.nombre}</h1>
+          <p className="historia__datos-paciente">DNI {paciente.dni} · {calcularEdad(paciente.fechaNacimiento)} años</p>
+        </div>
+      </header>
+
+      {/* Las alergias se ven siempre arriba: es lo primero que hay que saber */}
+      {alergias.length > 0 && (
+        <p className="historia__alergias" role="note">
+          <TriangleAlert size={18} aria-hidden="true" />
+          <span><strong>Alergias:</strong> {alergias.map((a) => a.descripcion).join(' · ')}</span>
+        </p>
+      )}
+
+      <div aria-live="polite">
+        {mensaje && <p className="mensaje-ok">{mensaje}</p>}
+        {error && <p className="mensaje-error">{error}</p>}
+      </div>
 
       {/* ----- Datos relevantes ----- */}
-      <div className="historia__seccion">
+      <div className="tarjeta historia__seccion">
         <div className="historia__titulo-seccion">
-          <h3>Datos relevantes</h3>
+          <h2>Datos relevantes</h2>
           {!agregandoDato && (
-            <button type="button" onClick={() => setAgregandoDato(true)}>+ Agregar dato</button>
+            <button type="button" className="boton-secundario boton-chico" onClick={() => setAgregandoDato(true)}>
+              <Plus size={16} aria-hidden="true" /> Agregar dato
+            </button>
           )}
         </div>
 
         {agregandoDato && <FormularioDato onGuardar={guardarDato} onCancelar={() => setAgregandoDato(false)} />}
 
         {datos.length === 0 ? (
-          <p>No hay datos relevantes registrados.</p>
+          <p className="historia__vacio">No hay datos relevantes registrados.</p>
         ) : (
           <ul className="historia__datos">
             {datos.map((d) => (
               <li key={d.id} className={`dato dato--${d.tipo}`}>
                 <span className="dato__tipo">{TIPOS[d.tipo]}</span>
-                <span className="dato__descripcion">{d.descripcion}</span>
-                <span className="dato__origen">{ORIGENES[d.origen]} · cargado por {d.cargadoPor}</span>
-                <button type="button" className="historia__boton-secundario" onClick={() => quitarDato(d)}>Quitar</button>
+                <div className="dato__texto">
+                  <span>{d.descripcion}</span>
+                  <small>{ORIGENES[d.origen]} · cargado por {d.cargadoPor}</small>
+                </div>
+                <button type="button" className="boton-texto boton-chico" onClick={() => quitarDato(d)}>Quitar</button>
               </li>
             ))}
           </ul>
@@ -238,45 +270,51 @@ function HistoriaClinica() {
       {/* ----- Registros clínicos ----- */}
       <div className="historia__seccion">
         <div className="historia__titulo-seccion">
-          <h3>Registros</h3>
-          {!modo && <button type="button" onClick={() => setModo({ tipo: 'nuevo' })}>+ Nuevo registro</button>}
+          <h2>Registros</h2>
+          {!modo && (
+            <button type="button" className="boton-chico" onClick={() => setModo({ tipo: 'nuevo' })}>
+              <Plus size={16} aria-hidden="true" /> Nuevo registro
+            </button>
+          )}
         </div>
 
-        {turnoYaRegistrado && (
-          <p className="historia__aviso">El turno desde el que entraste ya tiene un registro clínico.</p>
-        )}
+        {turnoYaRegistrado && <p className="aviso">El turno desde el que entraste ya tiene un registro clínico.</p>}
 
         {modo && (
-          <FormularioRegistro
-            key={`${modo.tipo}-${modo.registro?.id ?? 'nuevo'}`}
-            titulo={
-              modo.tipo === 'nuevo'
-                ? `Nuevo registro${turnoDisponible ? ' (vinculado al turno)' : ''}`
-                : modo.tipo === 'editar'
-                  ? 'Editar borrador'
-                  : `Enmienda del registro de ${modo.registro.profesional.nombre}`
-            }
-            registroInicial={modo.tipo === 'editar' ? modo.registro : undefined}
-            textoBoton={modo.tipo === 'editar' ? 'Guardar cambios' : 'Guardar borrador'}
-            onGuardar={guardarFormulario}
-            onCancelar={() => setModo(null)}
-          />
+          <div className="tarjeta">
+            <FormularioRegistro
+              key={`${modo.tipo}-${modo.registro?.id ?? 'nuevo'}`}
+              titulo={
+                modo.tipo === 'nuevo'
+                  ? `Nuevo registro${turnoDisponible ? ' (vinculado al turno)' : ''}`
+                  : modo.tipo === 'editar'
+                    ? 'Editar borrador'
+                    : `Enmienda del registro de ${modo.registro.profesional.nombre}`
+              }
+              registroInicial={modo.tipo === 'editar' ? modo.registro : undefined}
+              textoBoton={modo.tipo === 'editar' ? 'Guardar cambios' : 'Guardar borrador'}
+              onGuardar={guardarFormulario}
+              onCancelar={() => setModo(null)}
+            />
+          </div>
         )}
 
         {registros.length === 0 ? (
-          <p>Todavía no hay registros en esta historia.</p>
+          <p className="historia__vacio">Todavía no hay registros en esta historia.</p>
         ) : (
-          registros.map((r) => (
-            <TarjetaRegistro
-              key={r.id}
-              registro={r}
-              original={r.enmiendaDeId ? registros.find((o) => o.id === r.enmiendaDeId) : null}
-              esMio={r.profesional.id === miProfesionalId}
-              onEditar={(registro) => setModo({ tipo: 'editar', registro })}
-              onFirmar={firmar}
-              onEnmendar={(registro) => setModo({ tipo: 'enmendar', registro })}
-            />
-          ))
+          <div className="historia__registros">
+            {registros.map((r) => (
+              <TarjetaRegistro
+                key={r.id}
+                registro={r}
+                original={r.enmiendaDeId ? registros.find((o) => o.id === r.enmiendaDeId) : null}
+                esMio={r.profesional.id === miProfesionalId}
+                onEditar={(registro) => setModo({ tipo: 'editar', registro })}
+                onFirmar={firmar}
+                onEnmendar={(registro) => setModo({ tipo: 'enmendar', registro })}
+              />
+            ))}
+          </div>
         )}
       </div>
     </section>

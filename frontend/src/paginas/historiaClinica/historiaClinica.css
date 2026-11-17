@@ -1,35 +1,73 @@
-.historia { max-width: 820px; }
-.historia__paciente { font-size: 1.1rem; }
-.historia__mensaje { background: #e8f6ec; border: 1px solid #2e8b57; padding: 0.6rem 0.8rem; border-radius: 6px; }
-.historia__error { color: #c0392b; }
-.historia__aviso { background: #fff8e1; border: 1px solid #e0b000; padding: 0.6rem 0.8rem; border-radius: 6px; }
-.historia__seccion { margin-top: 1.5rem; }
-.historia__titulo-seccion { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
-.historia__boton-secundario { background: #777; }
+.historia { max-width: 860px; display: flex; flex-direction: column; gap: 1.5rem; }
+.historia__volver { font-size: 0.9rem; text-decoration: none; }
+.historia__vacio { margin: 0; color: var(--color-texto-suave); }
 
-.historia__formulario-dato { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
-.historia__formulario-dato input { flex: 1; min-width: 180px; }
-.historia__formulario-dato select { padding: 0.5rem; border: 1px solid #bbb; border-radius: 6px; font: inherit; }
-
-.historia__datos { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
-.dato {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem;
-  padding: 0.5rem 0.75rem; border: 1px solid #ddd; border-left: 6px solid #1f4e79; border-radius: 6px; background: #fff;
+/* ---------- Paciente ---------- */
+.historia__paciente { display: flex; align-items: center; gap: 1.25rem; }
+.historia__paciente h1 { margin: 0; font-size: 1.4rem; }
+.historia__paciente .etiqueta-seccion { margin-bottom: 0.15rem; }
+.historia__datos-paciente { margin: 0.2rem 0 0; color: var(--color-texto-suave); }
+.historia__avatar {
+  width: 56px; height: 56px; flex-shrink: 0;
+  display: grid; place-items: center; border-radius: 50%;
+  background: var(--area-salud-claro); color: var(--area-salud);
+  font-size: 1.1rem; font-weight: 700;
 }
-.dato--alergia { border-left-color: #c0392b; }
-.dato__tipo { font-weight: bold; min-width: 6.5rem; }
-.dato__descripcion { flex: 1; min-width: 150px; }
-.dato__origen { font-size: 0.85rem; color: #555; }
 
-.registro { border: 1px solid #ddd; border-radius: 8px; padding: 0.75rem 1rem; margin-bottom: 0.75rem; background: #fff; }
-.registro--borrador { border-style: dashed; border-color: #8a5a00; background: #fffcf2; }
-.registro__encabezado { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; }
-.registro__estado { font-size: 0.85rem; padding: 0.1rem 0.5rem; border-radius: 999px; border: 1px solid currentColor; }
-.registro__estado--borrador { color: #8a5a00; }
-.registro__estado--firmado { color: #2e8b57; }
-.registro__enmienda { font-style: italic; color: #1f4e79; margin: 0.5rem 0 0; }
-.registro__contenido { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; }
-.registro__contenido dt { font-weight: bold; }
+.historia__alergias {
+  display: flex; align-items: flex-start; gap: 0.6rem; margin: 0;
+  padding: 0.85rem 1rem; border-radius: var(--radio-chico);
+  background: var(--color-error-claro); color: #7a1a12; border: 1px solid #f1c4be;
+}
+.historia__alergias svg { flex-shrink: 0; margin-top: 2px; }
+
+/* ---------- Secciones ---------- */
+.historia__seccion { display: flex; flex-direction: column; gap: 1rem; }
+.historia__titulo-seccion { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.historia__titulo-seccion h2 { margin: 0; font-size: 1.1rem; }
+.historia__botones { display: flex; gap: 0.5rem; }
+
+.historia__formulario-dato {
+  display: grid; grid-template-columns: 1fr; gap: 0.6rem;
+  padding: 1rem; border-radius: var(--radio-chico); background: var(--color-fondo);
+}
+.historia__error-formulario { grid-column: 1 / -1; }
+
+/* ---------- Datos relevantes ---------- */
+.historia__datos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.dato { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; padding: 0.85rem 0; border-top: 1px solid var(--color-borde); }
+.dato:first-child { border-top: 0; padding-top: 0; }
+.dato__tipo {
+  font-size: 0.75rem; font-weight: 600; padding: 0.2rem 0.6rem; border-radius: 999px; min-width: 6.5rem; text-align: center;
+  background: var(--area-salud-claro); color: var(--area-salud);
+}
+.dato--alergia .dato__tipo { background: var(--color-error-claro); color: var(--color-error); }
+.dato--medicacion .dato__tipo { background: var(--color-primario-claro); color: var(--color-primario); }
+.dato__texto { flex: 1; min-width: 160px; display: flex; flex-direction: column; }
+.dato__texto small { color: var(--color-texto-tenue); font-size: 0.8rem; }
+
+/* ---------- Registros ---------- */
+.historia__registros { display: flex; flex-direction: column; gap: 1rem; }
+.registro {
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  padding: 1.25rem 1.5rem;
+  box-shadow: var(--sombra);
+}
+.registro--borrador { border-style: dashed; border-color: #e7b56a; background: #fffcf6; }
+.registro__encabezado { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 0.5rem 1rem; margin-bottom: 1rem; }
+.registro__encabezado > div { display: flex; flex-direction: column; }
+.registro__autor { font-size: 0.86rem; color: var(--color-texto-suave); }
+.registro__enmienda { margin: 0 0 1rem; padding-left: 0.75rem; border-left: 3px solid var(--color-primario); font-size: 0.88rem; color: var(--color-primario); }
+.registro__contenido { display: grid; grid-template-columns: 1fr; gap: 0.2rem; margin: 0; }
+.registro__contenido dt { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-texto-tenue); margin-top: 0.6rem; }
+.registro__contenido dt:first-child { margin-top: 0; }
 .registro__contenido dd { margin: 0; white-space: pre-wrap; }
-.registro__acciones { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
-.registro__firmar { background: #1f4e79; }
+.registro__acciones { display: flex; gap: 0.5rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--color-borde); }
+
+@media (min-width: 720px) {
+  .historia__formulario-dato { grid-template-columns: 10rem 1fr 14rem auto; align-items: center; }
+  .registro__contenido { grid-template-columns: 9rem 1fr; gap: 0.6rem 1rem; }
+  .registro__contenido dt { margin-top: 0.1rem; }
+}
