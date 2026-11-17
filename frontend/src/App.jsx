@@ -29,6 +29,16 @@ import FichaPaciente from './paginas/fichaPaciente/fichaPaciente.jsx';
 import ReprogramarTurno from './paginas/reprogramarTurno/reprogramarTurno.jsx';
 import Cuentas from './paginas/cuentas/cuentas.jsx';
 import GestionAgenda from './paginas/gestionAgenda/gestionAgenda.jsx';
+import OlvideContrasena from './paginas/contrasena/olvideContrasena.jsx';
+import RestablecerContrasena from './paginas/contrasena/restablecerContrasena.jsx';
+import MiCuenta from './paginas/miCuenta/miCuenta.jsx';
+
+
+
+
+
+
+
 function App() {
   return (
     <>
@@ -38,11 +48,13 @@ function App() {
           {/* Públicas */}
           <Route path="/" element={<Inicio />} />
           <Route path="/ingresar" element={<Ingresar />} />
+                    <Route path="/olvide-contrasena" element={<OlvideContrasena />} />
+          <Route path="/restablecer" element={<RestablecerContrasena />} />
           <Route path="/biblioteca" element={<Biblioteca />} />
           <Route path="/biblioteca/:id" element={<Contenido />} />
 
           <Route path="/mi-panel" element={<RutaProtegida><MiPanel /></RutaProtegida>} />
-
+          <Route path="/mi-cuenta" element={<RutaProtegida><MiCuenta /></RutaProtegida>} />
           {/* Paciente */}
           <Route path="/mis-datos" element={<RutaProtegida roles={['paciente']}><MisDatos /></RutaProtegida>} />
           <Route path="/turnos/nuevo" element={<RutaProtegida roles={['paciente']}><SacarTurno /></RutaProtegida>} />

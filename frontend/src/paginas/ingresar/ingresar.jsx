@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Navigate, useLocation } from 'react-router';
+import { Link, Navigate, useLocation } from 'react-router';
 import { useSesion } from '../../contexto/sesion/sesionContexto.js';
 import './ingresar.css';
 
@@ -60,6 +60,9 @@ function Ingresar() {
         </button>
       </form>
       <p className="ingresar__ayuda">¿No tenés cuenta? Solicitala en recepción.</p>
+            <p className="ingresar__ayuda">
+        <Link to="/olvide-contrasena">¿Olvidaste tu contraseña?</Link>
+      </p>
     </section>
   );
 }

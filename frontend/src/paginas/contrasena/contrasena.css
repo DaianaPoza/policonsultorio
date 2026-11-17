@@ -1,0 +1,12 @@
+/* Estilos compartidos: recuperar, restablecer y Mi cuenta */
+.contrasena { max-width: 480px; display: flex; flex-direction: column; gap: 1rem; }
+.contrasena h2 { margin: 0; }
+.contrasena h3 { margin: 0; font-size: 1.15rem; }
+.contrasena__formulario { display: flex; flex-direction: column; gap: 0.75rem; }
+.contrasena__formulario label { display: flex; flex-direction: column; gap: 0.25rem; font-weight: bold; }
+.contrasena__formulario input { font-weight: normal; }
+.contrasena__formulario button { align-self: flex-start; }
+.contrasena__casilla { flex-direction: row !important; align-items: center; gap: 0.5rem !important; font-weight: normal !important; }
+.contrasena__casilla input { width: auto; }
+.contrasena__ayuda { margin: 0; font-size: 0.85rem; color: var(--color-texto-suave); }
+.contrasena__datos p { margin: 0.15rem 0; overflow-wrap: anywhere; }

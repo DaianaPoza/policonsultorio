@@ -18,6 +18,7 @@ export const MENU_POR_ROL = {
     { a: '/biblioteca', texto: 'Biblioteca' },
     { a: '/mi-historia', texto: 'Mi historia' },
     { a: '/mis-datos', texto: 'Mis datos' },
+        { a: '/mi-cuenta', texto: 'Mi cuenta' },
   ],
   profesional: [
     { a: '/agenda', texto: 'Mi agenda' },
@@ -26,11 +27,13 @@ export const MENU_POR_ROL = {
      { a: '/gestion-cursos', texto: 'Editar cursos' },
     { a: '/contenidos', texto: 'Mis contenidos' },
     { a: '/pacientes/nuevo', texto: 'Nuevo paciente' },
+        { a: '/mi-cuenta', texto: 'Mi cuenta' },
   ],
   recepcion: [
     { a: '/pacientes', texto: 'Pacientes' },
     { a: '/pacientes/nuevo', texto: 'Nuevo paciente' },
     { a: '/inscripciones', texto: 'Inscripciones' },
+        { a: '/mi-cuenta', texto: 'Mi cuenta' },
   ],
   admin: [
         { a: '/admin/cuentas', texto: 'Cuentas' },
@@ -38,6 +41,7 @@ export const MENU_POR_ROL = {
     { a: '/inscripciones', texto: 'Inscripciones' },
      { a: '/gestion-cursos', texto: 'Cursos' },
     { a: '/contenidos', texto: 'Contenidos' },
+        { a: '/mi-cuenta', texto: 'Mi cuenta' },
   ],
 };
 

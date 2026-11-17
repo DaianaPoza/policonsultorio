@@ -1,11 +1,10 @@
 // Funciones de sesión. Hablan con Better Auth (/api/auth/...) y con nuestra ruta /api/yo.
 import { pedirApi } from './api.js';
 
+const enviar = (datos) => ({ method: 'POST', body: JSON.stringify(datos) });
+
 export function ingresar(email, password) {
-  return pedirApi('/auth/sign-in/email', {
-    method: 'POST',
-    body: JSON.stringify({ email, password }),
-  });
+  return pedirApi('/auth/sign-in/email', enviar({ email, password }));
 }
 
 export function salir() {
@@ -20,4 +19,21 @@ export async function obtenerUsuarioActual() {
     if (error.estado === 401) return null;
     throw error;
   }
+}
+
+// ----- Contraseñas (Etapa 14C) -----
+
+// Pide el correo de recuperación. "redirectTo": la pantalla a la que vuelve el enlace del correo.
+export function pedirRecuperacion(email) {
+  return pedirApi('/auth/request-password-reset', enviar({ email, redirectTo: `${window.location.origin}/restablecer` }));
+}
+
+// Guarda la contraseña nueva usando el token que vino en el enlace
+export function restablecerContrasena(token, newPassword) {
+  return pedirApi('/auth/reset-password', enviar({ token, newPassword }));
+}
+
+// Con sesión iniciada: exige la contraseña actual
+export function cambiarContrasena(currentPassword, newPassword, revokeOtherSessions) {
+  return pedirApi('/auth/change-password', enviar({ currentPassword, newPassword, revokeOtherSessions }));
 }
