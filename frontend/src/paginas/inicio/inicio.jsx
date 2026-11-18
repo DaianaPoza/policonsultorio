@@ -28,8 +28,8 @@ const AUTORA = {
   nombre: 'Daiana',
   descripcion:
     'Médica traumatóloga y desarrolladora front-end. Diseñé y construí esta plataforma de punta a punta, combinando el conocimiento del día a día de un consultorio con buenas prácticas de desarrollo y seguridad.',
-  linkedin: '', // ej.: 'https://www.linkedin.com/in/tu-usuario'
-  github: '', // ej.: 'https://github.com/tu-usuario/policonsultorio'
+  linkedin: 'https://www.linkedin.com/in/daiana-fullstack',
+  github: 'https://github.com/DaianaPoza/policonsultorio', 
 };
 
 const ROLES_DEMO = [
