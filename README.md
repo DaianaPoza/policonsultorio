@@ -190,7 +190,7 @@ frontend/
 
 ## Autora
 
-**Daiana** — médica traumatóloga y desarrolladora front-end.
+**Daiana** — médica traumatóloga y desarrolladora full stack.
 
 Diseñé y construí esta plataforma combinando el conocimiento del día a día de un consultorio con buenas prácticas de desarrollo y seguridad.
 
