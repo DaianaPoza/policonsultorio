@@ -32,7 +32,7 @@ export const auth = betterAuth({
   },
 
   // Desde qué direcciones se aceptan pedidos (protección CSRF)
-  trustedOrigins: ['http://localhost:5173'],
+   trustedOrigins: [process.env.BETTER_AUTH_URL],
 
   // Nuestro modelo se llama "usuario" y sus campos están en español
   user: {

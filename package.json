@@ -1,0 +1,11 @@
+{
+  "name": "policonsultorio",
+  "private": true,
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "build": "cd backend && npm ci --include=dev && npm run build && cd ../frontend && npm ci --include=dev && npm run build",
+    "start": "cd backend && npm start"
+  }
+}
