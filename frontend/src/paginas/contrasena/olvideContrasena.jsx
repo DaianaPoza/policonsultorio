@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { pedirRecuperacion } from '../../servicios/auth.js';
+import { estadoDemo, pedirRecuperacion } from '../../servicios/auth.js';
 import './contrasena.css';
 
 function OlvideContrasena() {
@@ -8,6 +8,14 @@ function OlvideContrasena() {
   const [enviado, setEnviado] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState('');
+  const [sinCorreos, setSinCorreos] = useState(false);
+
+  // En la demo online no hay servidor de correo: lo avisamos antes de que la persona espere un mail
+  useEffect(() => {
+    estadoDemo()
+      .then((demo) => setSinCorreos(demo?.correosHabilitados === false))
+      .catch(() => {});
+  }, []);
 
   async function manejarEnvio(e) {
     e.preventDefault();
@@ -17,8 +25,9 @@ function OlvideContrasena() {
       await pedirRecuperacion(email.trim());
       setEnviado(true);
     } catch (err) {
-      // Solo mostramos errores de conexión o de formato; nunca "ese email no existe"
-      setError(err.estado === 429 ? 'Demasiados intentos. Esperá unos minutos.' : 'No se pudo enviar el pedido. Probá de nuevo.');
+      // Solo mostramos errores de conexión, de demo o de límite; nunca "ese email no existe"
+      if (err.estado === 403) setError(err.message);
+      else setError(err.estado === 429 ? 'Demasiados intentos. Esperá unos minutos.' : 'No se pudo enviar el pedido. Probá de nuevo.');
     } finally {
       setEnviando(false);
     }
@@ -27,6 +36,13 @@ function OlvideContrasena() {
   return (
     <section className="contrasena">
       <h2>Recuperar contraseña</h2>
+
+      {sinCorreos && (
+        <p className="aviso" role="note">
+          En esta <strong>demo online</strong> no se envían correos, así que el enlace no va a llegar. Para probar la
+          plataforma usá los botones de demo de la portada.
+        </p>
+      )}
 
       {enviado ? (
         <div className="mensaje-ok" role="status">

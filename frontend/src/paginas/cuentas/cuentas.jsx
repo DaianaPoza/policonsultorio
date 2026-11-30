@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { listarCuentas, crearCuenta, cambiarRoles, cambiarEstadoCuenta } from '../../servicios/admin.js';
 import { listarEspecialidades } from '../../servicios/agenda.js';
+import { estadoDemo } from '../../servicios/auth.js'; // 16C
 import { useSesion } from '../../contexto/sesion/sesionContexto.js';
 import { NOMBRES_ROL } from '../../utilidades/menu.js';
 import ListaCasillas from '../../componentes/listaCasillas/listaCasillas.jsx';
@@ -203,6 +204,8 @@ function Cuentas() {
   const [creando, setCreando] = useState(false);
   const [editandoId, setEditandoId] = useState(null);
   const [cambiandoId, setCambiandoId] = useState(null);
+  const [errorCuenta, setErrorCuenta] = useState({ id: null, texto: '' }); // 16C: error dentro de la tarjeta
+  const [protegidas, setProtegidas] = useState([]); // 16C: emails de las cuentas demo
 
   useEffect(() => {
     Promise.all([listarCuentas(), listarEspecialidades()])
@@ -212,6 +215,11 @@ function Cuentas() {
       })
       .catch((err) => setError(err.message))
       .finally(() => setCargando(false));
+
+    // 16C: solo para mostrar la etiqueta. Quien realmente lo impide es el servidor.
+    estadoDemo()
+      .then((demo) => setProtegidas(demo?.cuentasProtegidas ?? []))
+      .catch(() => {});
   }, []);
 
   function reemplazar(actualizada) {
@@ -227,12 +235,13 @@ function Cuentas() {
     setCambiandoId(cuenta.id);
     setError('');
     setMensaje('');
+    setErrorCuenta({ id: null, texto: '' });
     try {
       const actualizada = await cambiarEstadoCuenta(cuenta.id, !cuenta.activo);
       reemplazar(actualizada);
       setMensaje(actualizada.activo ? `Cuenta de ${actualizada.nombre} reactivada.` : `Cuenta de ${actualizada.nombre} desactivada.`);
     } catch (err) {
-      setError(err.message);
+      setErrorCuenta({ id: cuenta.id, texto: err.message }); // 16C: el error se ve en la tarjeta
     } finally {
       setCambiandoId(null);
     }
@@ -285,6 +294,7 @@ function Cuentas() {
       <ul className="cuentas__lista">
         {filtradas.map((cuenta) => {
           const esLaMia = cuenta.id === usuario?.id;
+          const esDemo = protegidas.includes(cuenta.email); // 16C
           return (
             <li key={cuenta.id} className={`tarjeta cuentas__item ${cuenta.activo ? '' : 'cuentas__item--inactiva'}`}>
               <div className="cuentas__cabecera">
@@ -294,6 +304,7 @@ function Cuentas() {
                   <div className="cuentas__email">{cuenta.email}</div>
                 </div>
                 {!cuenta.activo && <span className="cuentas__inactiva">Desactivada</span>}
+                {esDemo && <span className="etiqueta">Cuenta demo</span>}
               </div>
 
               <div className="cuentas__chips">
@@ -308,7 +319,13 @@ function Cuentas() {
                 </p>
               )}
 
-              {editandoId === cuenta.id ? (
+              {esDemo ? (
+                // 16C: en vez de botones que después fallan, lo explicamos de entrada
+                <p className="cuentas__ayuda">
+                  Cuenta de demostración: no se puede modificar, así la demo sigue funcionando para todos. Probá crear
+                  una cuenta nueva con “+ Nueva cuenta”.
+                </p>
+              ) : editandoId === cuenta.id ? (
                 <FormularioRoles
                   cuenta={cuenta}
                   especialidades={especialidades}
@@ -320,21 +337,26 @@ function Cuentas() {
                   onCancelar={() => setEditandoId(null)}
                 />
               ) : (
-                <div className="cuentas__botones">
-                  <button type="button" className="boton-secundario" onClick={() => { setMensaje(''); setEditandoId(cuenta.id); }}>
-                    Editar roles
-                  </button>
-                  {!esLaMia && (
-                    <button
-                      type="button"
-                      className={cuenta.activo ? 'boton-peligro' : ''}
-                      disabled={cambiandoId === cuenta.id}
-                      onClick={() => alternarEstado(cuenta)}
-                    >
-                      {cuenta.activo ? 'Desactivar' : 'Reactivar'}
+                <>
+                  <div className="cuentas__botones">
+                    <button type="button" className="boton-secundario" onClick={() => { setMensaje(''); setEditandoId(cuenta.id); }}>
+                      Editar roles
                     </button>
+                    {!esLaMia && (
+                      <button
+                        type="button"
+                        className={cuenta.activo ? 'boton-peligro' : ''}
+                        disabled={cambiandoId === cuenta.id}
+                        onClick={() => alternarEstado(cuenta)}
+                      >
+                        {cuenta.activo ? 'Desactivar' : 'Reactivar'}
+                      </button>
+                    )}
+                  </div>
+                  {errorCuenta.id === cuenta.id && (
+                    <p className="mensaje-error" role="alert">{errorCuenta.texto}</p>
                   )}
-                </div>
+                </>
               )}
             </li>
           );

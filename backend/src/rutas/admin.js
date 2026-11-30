@@ -5,6 +5,7 @@ import { auth } from '../auth.js';
 import { requiereSesion } from '../middlewares/requiereSesion.js';
 import { requiereRol } from '../middlewares/requiereRol.js';
 import { registrarAuditoria } from '../servicios/auditoria.js';
+import { esCuentaProtegida, MENSAJE_CUENTA_DEMO } from '../servicios/demo.js'; // 16C
 
 const router = Router();
 
@@ -189,6 +190,7 @@ router.put('/usuarios/:id/roles', async (req, res) => {
     where: { id: req.params.id },
     select: {
       id: true,
+      email: true, // 16C
       activo: true,
       roles: { select: { rol: { select: { nombre: true } } } },
       profesional: { select: { id: true } },
@@ -196,6 +198,9 @@ router.put('/usuarios/:id/roles', async (req, res) => {
     },
   });
   if (!objetivo) return res.status(404).json({ error: 'Cuenta no encontrada' });
+
+  // 16C: las cuentas de la demo no se modifican
+  if (esCuentaProtegida(objetivo.email)) return res.status(403).json({ error: MENSAJE_CUENTA_DEMO });
 
   const antes = objetivo.roles.map((r) => r.rol.nombre);
   const nuevos = [...new Set(datos.roles)];
@@ -279,9 +284,12 @@ router.patch('/usuarios/:id/estado', async (req, res) => {
 
   const objetivo = await prisma.usuario.findUnique({
     where: { id: req.params.id },
-    select: { id: true, activo: true, roles: { select: { rol: { select: { nombre: true } } } } },
+    select: { id: true, email: true, activo: true, roles: { select: { rol: { select: { nombre: true } } } } }, // 16C: email
   });
   if (!objetivo) return res.status(404).json({ error: 'Cuenta no encontrada' });
+
+  // 16C: las cuentas de la demo no se modifican
+  if (esCuentaProtegida(objetivo.email)) return res.status(403).json({ error: MENSAJE_CUENTA_DEMO });
 
   if (objetivo.id === req.usuario.id) {
     return res.status(409).json({ error: 'No podés cambiar el estado de tu propia cuenta' });
