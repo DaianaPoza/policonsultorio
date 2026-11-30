@@ -1,0 +1,54 @@
+# Restaura la demo online: vacía la base de Neon y vuelve a cargar los datos ficticios.
+# Corre todos los días a las 4:00 (Argentina) y también se puede lanzar a mano desde la pestaña Actions.
+name: Restaurar demo
+
+on:
+  schedule:
+    - cron: '0 7 * * *' # 07:00 UTC = 04:00 en Argentina
+  workflow_dispatch: # botón "Run workflow" para correrla a mano
+
+permissions:
+  contents: read # solo necesita leer el código
+
+concurrency:
+  group: restaurar-demo # nunca dos restauraciones al mismo tiempo
+
+jobs:
+  restaurar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      DATABASE_URL: ${{ secrets.DEMO_DATABASE_URL }}
+
+    steps:
+      - name: Bajar el código
+        uses: actions/checkout@v4
+
+      - name: Instalar Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Instalar dependencias del backend
+        run: npm ci
+
+      - name: Verificar que el destino es la base de la DEMO
+        run: |
+          case "$DATABASE_URL" in
+            *neon.tech*) echo "Destino: base de la demo en Neon" ;;
+            *) echo "DEMO_DATABASE_URL falta o no apunta a Neon. No se toca nada."; exit 1 ;;
+          esac
+
+      - name: Preparar Prisma
+        run: npx prisma generate
+
+      - name: Vaciar la base y volver a crear las tablas
+        run: npx prisma migrate reset --force --skip-seed --skip-generate
+
+      - name: Cargar los datos ficticios
+        run: node prisma/seed.js
